@@ -1,3 +1,4 @@
+export GOFLAGS ?= -buildvcs=false
 export GOCACHE ?= $(CURDIR)/.cache/build
 .PHONY: setup build validate test evaluate report demo
 setup:
@@ -20,6 +21,7 @@ demo: test report
 
 .PHONY: verify
 verify:
+	@bash scripts/validate.sh
 	go test -count=1 -run TestEvidence ./...
-	@cd .cache/schema && cue vet -c -d '#EvaluationLog' . ../../evidence/evaluation.json
-	@cd .cache/schema && cue vet -c -d '#AuditLog' . ../../reports/audit.json
+	@cue vet -c -d '#EvaluationLog' github.com/gemaraproj/gemara@v1.6.0 evidence/evaluation.json
+	@cue vet -c -d '#AuditLog' github.com/gemaraproj/gemara@v1.6.0 reports/audit.json

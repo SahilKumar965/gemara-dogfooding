@@ -13,15 +13,16 @@
       "Actual": "exit 0, 0 unused, 0 breaks",
       "Status": "Passed",
       "Advice": "Recheck retained entries when the baseline changes.",
-      "Start": "2026-12-15T16:46:55.598331857Z",
-      "End": "2026-12-15T16:46:55.88968839Z",
+      "Start": "2026-12-15T19:36:26.574305698Z",
+      "End": "2026-12-15T19:36:26.8511517Z",
       "Exit": 0,
       "Entries": 5,
       "Unused": 0,
       "Breaks": 0,
       "Command": "../checker breaking-check --schema . --base ../openapi.yaml --allow ../../evidence/TC-001/allowlist.txt",
       "AllowSHA256": "d64271c2b71dc348aac4aa73b2872568409b13cf5fe101cb2f0224dd69b3d433",
-      "LogSHA256": "ee46814981e683ac8c5b7286cf8b63df13f9a6a4746b8802b2cdf910f014a670"
+      "LogSHA256": "ee46814981e683ac8c5b7286cf8b63df13f9a6a4746b8802b2cdf910f014a670",
+      "PatchSHA256": ""
     },
     {
       "ID": "TC-002",
@@ -29,15 +30,16 @@
       "Actual": "exit 1, 70 unused, 0 breaks",
       "Status": "Passed",
       "Advice": "Review and remove the unused pairs as in PR #731.",
-      "Start": "2026-12-15T16:46:55.890218007Z",
-      "End": "2026-12-15T16:46:56.176276779Z",
+      "Start": "2026-12-15T19:36:26.851505065Z",
+      "End": "2026-12-15T19:36:27.08201903Z",
       "Exit": 1,
       "Entries": 75,
       "Unused": 70,
       "Breaks": 0,
       "Command": "../checker breaking-check --schema . --base ../openapi.yaml --allow ../../evidence/TC-002/allowlist.txt",
       "AllowSHA256": "3e90a5d5c91cbeb9426d9ae635c9d3372940e2e4cc01f2e8a78029a5e97d6c2b",
-      "LogSHA256": "fe224718427fcbf7e418985d49b617aaa7049628b94b0231ab27a5a8091494d0"
+      "LogSHA256": "fe224718427fcbf7e418985d49b617aaa7049628b94b0231ab27a5a8091494d0",
+      "PatchSHA256": ""
     },
     {
       "ID": "TC-003",
@@ -45,15 +47,33 @@
       "Actual": "exit 1, 0 unused, 4 breaks",
       "Status": "Passed",
       "Advice": "Restore Control.objective before merging the simulated change.",
-      "Start": "2026-12-15T16:46:56.17697115Z",
-      "End": "2026-12-15T16:46:56.423946016Z",
+      "Start": "2026-12-15T19:36:27.082962605Z",
+      "End": "2026-12-15T19:36:27.324671364Z",
       "Exit": 1,
       "Entries": 5,
       "Unused": 0,
       "Breaks": 4,
       "Command": "../checker breaking-check --schema . --base ../openapi.yaml --allow ../../evidence/TC-003/allowlist.txt",
       "AllowSHA256": "d64271c2b71dc348aac4aa73b2872568409b13cf5fe101cb2f0224dd69b3d433",
-      "LogSHA256": "6c6c9f5d3986e85e36e93b1305088295f40957ed38a8855be304c64e03705e8b"
+      "LogSHA256": "6c6c9f5d3986e85e36e93b1305088295f40957ed38a8855be304c64e03705e8b",
+      "PatchSHA256": "3bc0f62d0fe8a60bcdfa3a26a114e032cc1d482216bed9ac0f0e25188fd7aa7e"
+    },
+    {
+      "ID": "TC-004",
+      "Expected": "exit 1 with 66 unused pairs and four removals masked",
+      "Actual": "exit 1, 66 unused, 0 breaks",
+      "Status": "Passed",
+      "Advice": "The old list hides four removals. Reject the change, clean up the list and repeat TC-003.",
+      "Start": "2026-12-15T19:36:27.325108733Z",
+      "End": "2026-12-15T19:36:27.56204967Z",
+      "Exit": 1,
+      "Entries": 75,
+      "Unused": 66,
+      "Breaks": 0,
+      "Command": "../checker breaking-check --schema . --base ../openapi.yaml --allow ../../evidence/TC-004/allowlist.txt",
+      "AllowSHA256": "3e90a5d5c91cbeb9426d9ae635c9d3372940e2e4cc01f2e8a78029a5e97d6c2b",
+      "LogSHA256": "cd05cd78ceb4f3d9bf8a17a667204a258b1db1a78cbd8fce88f05f396bf01b94",
+      "PatchSHA256": "3bc0f62d0fe8a60bcdfa3a26a114e032cc1d482216bed9ac0f0e25188fd7aa7e"
     }
   ]
 }

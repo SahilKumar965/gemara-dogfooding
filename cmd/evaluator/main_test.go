@@ -2,28 +2,32 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
-	g "github.com/gemaraproj/go-gemara"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
+
+	g "github.com/gemaraproj/go-gemara"
 )
 
 func TestReferences(t *testing.T) {
 	t.Chdir("../..")
-	for name, breakLink := range map[string]func(model){
-		"catalog":  func(m model) { m.Policy.Imports.Catalogs[0].ReferenceId = "missing" },
-		"plan":     func(m model) { m.Policy.Adherence.AssessmentPlans[0].RequirementId = "missing" },
-		"guidance": func(m model) { m.Catalog.Controls[0].Guidelines[0].Entries[0].ReferenceId = "missing" },
-		"risk":     func(m model) { m.Policy.Risks.Mitigated[0].Risk.EntryId = "missing" },
-		"version":  func(m model) { m.Policy.Metadata.MappingReferences[0].Version = "9" },
+	for name, breakLink := range map[string]func(*model){
+		"catalog":  func(m *model) { m.Policy.Imports.Catalogs[0].ReferenceId = "missing" },
+		"plan":     func(m *model) { m.Policy.Adherence.AssessmentPlans[0].RequirementId = "missing" },
+		"guidance": func(m *model) { m.Catalog.Controls[0].Guidelines[0].Entries[0].ReferenceId = "missing" },
+		"risk":     func(m *model) { m.Policy.Risks.Mitigated[0].Risk.EntryId = "missing" },
+		"schema":   func(m *model) { m.Policy.Metadata.GemaraVersion = "1.5.0" },
+		"version":  func(m *model) { m.Policy.Metadata.MappingReferences[0].Version = "9" },
 	} {
 		t.Run(name, func(t *testing.T) {
 			m, err := readModel()
 			if err != nil {
 				t.Fatal(err)
 			}
-			breakLink(m)
+			breakLink(&m)
 			if m.check() == nil {
 				t.Fatal("broken link accepted")
 			}
@@ -33,9 +37,14 @@ func TestReferences(t *testing.T) {
 
 func TestSDKContactFormat(t *testing.T) {
 	t.Chdir("../..")
-	_, err := g.Decode[g.Policy](read(t, "artifacts/policy.yaml"))
-	if err == nil || !strings.Contains(err.Error(), "string was used where mapping is expected") {
-		t.Fatalf("revisit policy adapter: %v", err)
+	policy, err := g.Decode[g.Policy](read(t, "artifacts/policy.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, contacts := range [][]g.Contact{policy.Contacts.Responsible, policy.Contacts.Accountable} {
+		if len(contacts) != 1 || contacts[0].Name != "Sahil Kumar" {
+			t.Fatal("lost policy contact")
+		}
 	}
 }
 
@@ -70,6 +79,7 @@ func TestDiagnostics(t *testing.T) {
 		size                int
 	}{
 		{"TC-002", "new-required-request-property ControlEvaluation", "other ControlEvaluation", 75},
+		{"TC-004", "new-required-request-property ControlEvaluation", "request-property-removed Control", 75},
 		{"TC-003", "controls/items/objective", "controls/items/title", 5},
 	} {
 		log := string(read(t, "evidence/"+tc.id+"/check.log"))
@@ -91,67 +101,65 @@ func TestEvidence(t *testing.T) {
 	if err := json.Unmarshal(read(t, "reports/results.json"), &r); err != nil {
 		t.Fatal(err)
 	}
-	if len(r.Cases) != 3 {
-		t.Fatal("expected three cases")
+	m, err := readModel()
+	if err != nil {
+		t.Fatal(err)
 	}
-	for _, tc := range r.Cases {
-		dir := "evidence/" + tc.ID + "/"
-		if digest(read(t, dir+"check.log")) != tc.LogSHA256 || digest(read(t, dir+"allowlist.txt")) != tc.AllowSHA256 || tc.End.Before(tc.Start) {
-			t.Fatal(tc.ID, "evidence mismatch")
-		}
-	}
-}
-
-func TestEvidenceAgreement(t *testing.T) {
-	t.Chdir("../..")
-	var report run
-	var eval struct {
-		Result      string
-		Evaluations []struct {
-			Control     g.EntryMapping
-			Assessments []struct {
-				Result      string
-				Requirement g.EntryMapping
-				Evidence    []struct {
-					Payload struct {
-						Exit int
-						Log  string `json:"log-sha256"`
-					}
-				}
-			} `json:"assessment-logs"`
-		}
-	}
-	var audit struct{ Results []struct{ Id, Title string } }
-	for path, dst := range map[string]any{"reports/results.json": &report, "reports/audit.json": &audit, "evidence/evaluation.json": &eval} {
-		if err := json.Unmarshal(read(t, path), dst); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if len(eval.Evaluations) != 1 || len(eval.Evaluations[0].Assessments) != 3 || len(audit.Results) != 3 || len(report.Cases) != 3 || eval.Evaluations[0].Control.EntryId != report.Control {
-		t.Fatal("incomplete trace")
+	if len(r.Cases) != 4 ||
+		r.Control != m.Catalog.Controls[0].Id || r.Requirement != m.Policy.Adherence.AssessmentPlans[0].RequirementId ||
+		r.SDKSchema != g.SchemaVersion || r.Baseline != "v1.6.0" ||
+		r.Source != "85c52e982094863160a9d6ad80784b22081d554d" ||
+		r.HistoricalSource != "c74b1415b4dc3d770a31ef9d6e341fb5fa343f2c" ||
+		r.BaselineSHA256 != "2e9b5ee061fbd548c4aee108d3ee211d6f0f63b3ce15aa5c98794a93784c2a6b" {
+		t.Fatal("unexpected scope or source")
 	}
 	clean := pairs(read(t, "evidence/TC-001/allowlist.txt"))
 	old := pairs(read(t, "evidence/TC-002/allowlist.txt"))
-	status := "Passed"
-	for i, tc := range report.Cases {
-		a, f := eval.Evaluations[0].Assessments[i], audit.Results[i]
+	for i, tc := range r.Cases {
+		if tc.ID != fmt.Sprintf("TC-%03d", i+1) {
+			t.Fatal("unexpected case order")
+		}
+		dir := "evidence/" + tc.ID + "/"
+		log := read(t, dir+"check.log")
+		allow := read(t, dir+"allowlist.txt")
+		if digest(log) != tc.LogSHA256 || digest(allow) != tc.AllowSHA256 || len(pairs(allow)) != tc.Entries || tc.Start.IsZero() || tc.End.Before(tc.Start) {
+			t.Fatal(tc.ID, "evidence mismatch")
+		}
+		if i >= 2 {
+			patch := read(t, dir+"change.patch")
+			if digest(patch) != tc.PatchSHA256 || tc.PatchSHA256 != r.Cases[2].PatchSHA256 ||
+				tc.AllowSHA256 != r.Cases[i-2].AllowSHA256 || !bytes.Contains(patch, []byte("-\tobjective: string\n")) {
+				t.Fatal(tc.ID, "comparison inputs differ")
+			}
+		} else if tc.PatchSHA256 != "" {
+			t.Fatal(tc.ID, "unexpected mutation")
+		}
 		actual := tc
-		actual.judge(string(read(t, "evidence/"+tc.ID+"/check.log")), clean, old)
-		if actual.Status != tc.Status || actual.Actual != tc.Actual || f.Id != tc.ID || f.Title != tc.ID+" "+tc.Status || a.Requirement.EntryId != report.Requirement || len(a.Evidence) != 1 || a.Evidence[0].Payload.Exit != tc.Exit || a.Evidence[0].Payload.Log != tc.LogSHA256 {
-			t.Fatalf("inconsistent evidence for %s", tc.ID)
-		}
-		want := tc.Status
-		if want == "Inconclusive" {
-			want = "Needs Review"
-		}
-		if want != a.Result {
-			t.Fatalf("assessment mismatch %s", tc.ID)
-		}
-		if want == "Failed" || status == "Passed" {
-			status = want
+		actual.judge(string(log), clean, old)
+		if actual != tc || actual.Status != "Passed" {
+			t.Fatal(tc.ID, "diagnostics disagree or checker failed")
 		}
 	}
-	if eval.Result != status {
-		t.Errorf("overall result %s disagrees with assessments %s", eval.Result, status)
+	status, summary := summarize(r)
+	evaluation, audit := nativeLogs(m, r, status, summary)
+	for path, doc := range map[string]object{"evidence/evaluation.json": evaluation, "reports/audit.json": audit} {
+		encoded, err := json.MarshalIndent(doc, "", "  ")
+		if err != nil || !bytes.Equal(append(encoded, '\n'), read(t, path)) {
+			t.Fatal("inconsistent native evidence", path)
+		}
+	}
+	if renderReport(r, summary) != string(read(t, "reports/audit-report.md")) {
+		t.Fatal("stale Markdown report")
+	}
+}
+
+func TestSummaryPrecedence(t *testing.T) {
+	r := run{Cases: []result{{Status: "Passed"}, {Status: "Inconclusive"}}}
+	if status, _ := summarize(r); status != "Needs Review" {
+		t.Fatal(status)
+	}
+	r.Cases = append(r.Cases, result{Status: "Failed"})
+	if status, _ := summarize(r); status != "Failed" {
+		t.Fatal(status)
 	}
 }

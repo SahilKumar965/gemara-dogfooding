@@ -1,0 +1,103 @@
+cue2openapi: 33 cross-field conditional(s) were omitted because the CUE OpenAPI projector cannot translate them; each is described under x-rules on its schema:
+  ./auditlog.cue:32:2
+  ./auditlog.cue:104:2
+  ./capabilitycatalog.cue:20:2
+  ./collections.cue:26:2
+  ./collections.cue:31:2
+  ./collections.cue:36:2
+  ./controlcatalog.cue:20:2
+  ./controlcatalog.cue:95:2
+  ./enforcementlog.cue:20:3
+  ./entities.cue:123:2
+  ./entities.cue:128:2
+  ./entities.cue:133:2
+  ./evaluationlog.cue:20:2
+  ./evaluationlog.cue:43:2
+  ./evaluationlog.cue:78:2
+  ./evaluationlog.cue:74:26
+  ./evidence.cue:181:2
+  ./evidence.cue:191:2
+  ./guidancecatalog.cue:29:2
+  ./guidancecatalog.cue:115:2
+  ./lexicon.cue:22:19
+  ./mappingdocument.cue:29:22
+  ./metadata.cue:63:2
+  ./metadata.cue:68:2
+  ./policy.cue:28:2
+  ./policy.cue:100:2
+  ./policy.cue:105:2
+  ./policy.cue:161:2
+  ./policy.cue:167:2
+  ./principlecatalog.cue:20:2
+  ./riskcatalog.cue:28:2
+  ./threatcatalog.cue:20:2
+  ./vectorcatalog.cue:22:2
+cue2openapi: 1 reference(s) to another field were projected as that field's type, because OpenAPI cannot tie one value to another; each is described under x-rules on its schema:
+  ./evaluationlog.cue:97:33
+Error: unused allowlist entries in ../../evidence/TC-004/allowlist.txt:
+  api-path-removed-without-deprecation _AssessmentLogStrict
+  new-required-request-property ControlEvaluation
+  new-required-request-property EvaluationLog
+  request-body-became-enum ArtifactType
+  request-body-became-enum ConfidenceLevel
+  request-body-became-enum EntityType
+  request-body-became-enum Lifecycle
+  request-body-became-enum Result
+  request-property-became-enum AssessmentLog
+  request-property-became-enum AssessmentRequirement
+  request-property-became-enum Catalog
+  request-property-became-enum Control
+  request-property-became-enum ControlCatalog
+  request-property-became-enum ControlEvaluation
+  request-property-became-enum Entity
+  request-property-became-enum EvaluationLog
+  request-property-became-enum Log
+  request-property-became-enum Metadata
+  request-property-min-items-increased AssessmentLog
+  request-property-min-items-increased AssessmentRequirement
+  request-property-min-items-increased Catalog
+  request-property-min-items-increased Control
+  request-property-min-items-increased ControlEvaluation
+  request-property-min-items-increased RACI
+  request-property-min-items-increased Threat
+  request-property-pattern-added Entity
+  request-property-pattern-added EvidenceMapping
+  request-property-pattern-added MappingReference
+  request-property-removed Actor
+  request-property-removed AssessmentLog
+  request-property-removed AssessmentRequirement
+  request-property-removed Catalog
+  request-property-removed Log
+  request-property-removed Metadata
+  request-property-removed Resource
+  request-property-removed Threat
+  request-property-removed ThreatCatalog
+  request-property-type-changed AssessmentLog
+  request-property-type-changed ControlEvaluation
+  request-property-type-changed EvaluationLog
+  response-body-type-changed Datetime
+  response-optional-property-removed Actor
+  response-optional-property-removed AssessmentLog
+  response-optional-property-removed AssessmentRequirement
+  response-optional-property-removed Catalog
+  response-optional-property-removed Control
+  response-optional-property-removed ControlCatalog
+  response-optional-property-removed Log
+  response-optional-property-removed Metadata
+  response-optional-property-removed Resource
+  response-optional-property-removed Threat
+  response-optional-property-removed ThreatCatalog
+  response-property-became-optional AssessmentRequirement
+  response-property-became-optional Control
+  response-property-type-changed AssessmentLog
+  response-property-type-changed ControlEvaluation
+  response-property-type-changed EvaluationLog
+  response-required-property-removed Actor
+  response-required-property-removed AssessmentLog
+  response-required-property-removed AssessmentRequirement
+  response-required-property-removed Catalog
+  response-required-property-removed Log
+  response-required-property-removed Metadata
+  response-required-property-removed Resource
+  response-required-property-removed Threat
+  response-required-property-removed ThreatCatalog

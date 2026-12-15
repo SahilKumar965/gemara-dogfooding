@@ -4,27 +4,21 @@
 
 1. **Show the original failure.** Open [#703](https://github.com/gemaraproj/gemara/issues/703). Explain how a broad exception intended for one baseline could hide another property removal. Distinguish the cleanup in #731 from the recurring check in #743.
 2. **Trace the decision.** Open [policy.yaml](../artifacts/policy.yaml). Follow BC-CONTROLS to GEM-BC-001 and match PLAN-01 to GEM-BC-001-AR01. Read its single sentence aloud. Explain why R-01 matters to a downstream client.
-3. **Run the experiment.** Use `make demo`. Point out the invalid-group rejection. A successful schema check answers whether the document is valid. The Go checks answer whether the documents agree.
+3. **Run the experiment.** Use `make verify` to check the saved results, then `make demo` to regenerate them. Point out the invalid-group rejection. A successful schema check answers whether the document is valid. The Go checks answer whether the documents agree.
 4. **Read the evidence.** Run the commands below. Point to the four diagnostics and explain why the negative cases are successful tests.
-5. **Discuss onboarding.** Show F-01 and the adapter. Explain what a first-time contributor would need to know about SDK and schema releases. This demonstrates the mentorship skills of using the model, validating evidence and turning an obstacle into a reproducible documentation proposal.
+5. **Discuss onboarding.** Show [F-01](../FRICTION_LOG.md#f-01) and the inline contact test. Explain what a first-time contributor would need to know about SDK and schema releases. This demonstrates the mentorship skills of using the model, validating evidence and turning an obstacle into a reproducible documentation proposal.
 
 ```bash
 grep -A 4 'unused allowlist entries' evidence/TC-002/check.log
 cat evidence/TC-003/change.patch
 grep '^ERR' evidence/TC-003/check.log
+cmp evidence/TC-003/change.patch evidence/TC-004/change.patch
+LC_ALL=C comm -23 <(sed -n '/^Error: unused allowlist entries/,$p' evidence/TC-002/check.log | tail -n +2 | LC_ALL=C sort) <(sed -n '/^Error: unused allowlist entries/,$p' evidence/TC-004/check.log | tail -n +2 | LC_ALL=C sort)
 cat reports/audit-report.md
 make verify
 ```
 
-## Follow TC-002 through Go
-
-Start with the question “Why does an error become a passing assessment?” Follow one input through the code.
-
-1. [The policy](../artifacts/policy.yaml) imports BC-CONTROLS. Its plan selects GEM-BC-001-AR01. [The catalog](../artifacts/control-catalog.yaml) says every exception must match a detected change. The policy also links R-01, the risk of breaking downstream clients.
-2. [readModel and check](../cmd/evaluator/model.go) decode the four files and confirm those identifiers agree. Try reading the policy with the pinned SDK directly by running `go test -count=1 -v ./cmd/evaluator -run TestSDKContactFormat`. A green test here means the expected decoder error was reproduced. The adapter leaves role validation to CUE.
-3. [evaluate](../cmd/evaluator/main.go) runs the official checker with the historical list. Go returns an `exec.ExitError` for exit 1. The evaluator keeps the output and exit code so it can distinguish a correct rejection from a tool failure.
-4. In the same file, `judge` sorts the historical pairs and removes the five retained pairs from a copy. It compares every remaining pair to the reported list. If one unrelated pair replaces a real one, the count still equals 70 but the test fails. See [TestDiagnostics](../cmd/evaluator/main_test.go).
-5. [publish and nativeLogs](../cmd/evaluator/report.go) record a passing detector test while keeping exit 1 in the evidence. Find `EV-TC-002` in [the evaluation](../evidence/evaluation.json) and [the audit](../reports/audit.json). The shared log digest lets you compare the records to the saved command output.
+The Bash comparison should print four pairs. They match the two removal types on Control and ControlCatalog. Both runs with the deletion exit 1. In TC-003 the checker reports the removal, while in TC-004 it reports only unused exceptions. The team would need to review active exceptions to catch this blind spot.
 
 ## What each part does
 
@@ -43,7 +37,7 @@ Start with the question “Why does an error become a passing assessment?” Fol
 | cmd/evaluator/report.go | Write and validate native logs and render the JSON and Markdown summaries |
 | cmd/evaluator/main_test.go | Reject broken links, false successes, incorrect paths and inconsistent evidence |
 | evidence/TC-*/allowlist.txt and check.log | Preserve the input and combined output per case |
-| evidence/TC-003/change.patch | Record the exact schema mutation |
+| TC-003 and TC-004 change.patch files | Record the exact schema mutation |
 | evidence/evaluation.json | Store native assessment outcomes with inline evidence |
 | reports/results.json, audit.json and audit-report.md | Supply detailed run data, a native audit and a human review |
 | .gitignore | Keep the private build and source cache outside version control |
@@ -59,4 +53,4 @@ Start with the question “Why does an error become a passing assessment?” Fol
 
 ## Small upstream proposals
 
-Check for active work first. Reproduce F-01 against the latest SDK and suggest a version table or a paired example. Offer a short troubleshooting note showing the nested paths and the difference between stale entries and unapproved changes. Ask maintainers whether structured diagnostics would help downstream consumers before designing a new output format.
+Check for active work first. Retest the released and candidate contact formats with the latest SDK and suggest a version table or a paired example. Offer a short troubleshooting note showing the nested paths and the difference between stale entries and unapproved changes. Ask maintainers whether structured diagnostics would help downstream consumers before designing a new output format.

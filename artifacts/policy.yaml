@@ -9,19 +9,11 @@ metadata:
   mapping-references:
     - {id: BC-CONTROLS, title: Schema compatibility controls, version: "1.0.0"}
     - {id: BC-RISKS, title: Compatibility risks, version: "1.0.0"}
-stakeholders:
-  parties:
-    - id: SahilKumar965
-      name: Sahil Kumar
-      type: Human
-      contact: {name: Sahil Kumar, affiliation: Independent contributor}
-  roles:
-    - {id: reviewer, title: Exercise reviewer}
-  assignments:
-    - {role-id: reviewer, party-ids: [SahilKumar965]}
 contacts:
-  responsible: [reviewer]
-  accountable: [reviewer]
+  responsible:
+    - {name: Sahil Kumar, affiliation: Independent contributor}
+  accountable:
+    - {name: Sahil Kumar, affiliation: Independent contributor}
 scope:
   in:
     technologies: [stable-schemas]

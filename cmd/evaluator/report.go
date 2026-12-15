@@ -29,8 +29,7 @@ func writeJSON(path string, v any, schema string) error {
 	if err != nil {
 		return err
 	}
-	cmd := exec.Command("cue", "vet", "-c", "-d", "#"+schema, ".", abs)
-	cmd.Dir = ".cache/schema"
+	cmd := exec.Command("cue", "vet", "-c", "-d", "#"+schema, "github.com/gemaraproj/gemara@v1.6.0", abs)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("%s: %w\n%s", path, err, out)
 	}
@@ -44,7 +43,7 @@ func reference(meta g.Metadata, title string) object {
 
 func entry(doc, id string) object { return object{"reference-id": doc, "entry-id": id} }
 
-func nativeLogs(m model, r run, status, summary string) error {
+func nativeLogs(m model, r run, status, summary string) (object, object) {
 	c, p := m.Catalog, m.Policy
 	log := func(kind string) object {
 		return object{
@@ -58,6 +57,9 @@ func nativeLogs(m model, r run, status, summary string) error {
 	var assessments, findings []object
 	for _, tc := range r.Cases {
 		outcome, kind := tc.Status, "Strength"
+		if tc.ID == "TC-004" {
+			kind = "Observation"
+		}
 		if outcome != "Passed" {
 			kind = "Finding"
 		}
@@ -71,6 +73,9 @@ func nativeLogs(m model, r run, status, summary string) error {
 			"description": "Checker outcome and SHA-256 digests of the stored inputs and normalized output.",
 			"payload":     object{"exit": tc.Exit, "log": "evidence/" + tc.ID + "/check.log", "log-sha256": tc.LogSHA256, "allowlist-sha256": tc.AllowSHA256, "baseline-sha256": r.BaselineSHA256},
 		}}
+		if tc.PatchSHA256 != "" {
+			evidence[0]["payload"].(object)["patch-sha256"] = tc.PatchSHA256
+		}
 		assessments = append(assessments, object{
 			"evidence":    evidence,
 			"requirement": entry(c.Metadata.Id, r.Requirement), "plan": entry(p.Metadata.Id, p.Adherence.AssessmentPlans[0].Id),
@@ -84,20 +89,14 @@ func nativeLogs(m model, r run, status, summary string) error {
 	evaluation := log("EvaluationLog")
 	evaluation["result"] = status
 	evaluation["evaluations"] = []object{{"name": c.Controls[0].Title, "control": entry(c.Metadata.Id, r.Control), "result": status, "message": summary, "assessment-logs": assessments}}
-	if err := writeJSON("evidence/evaluation.json", evaluation, "EvaluationLog"); err != nil {
-		return err
-	}
 	audit := log("AuditLog")
 	audit["criteria"] = []object{{"reference-id": c.Metadata.Id}}
 	audit["summary"] = summary
 	audit["results"] = findings
-	return writeJSON("reports/audit.json", audit, "AuditLog")
+	return evaluation, audit
 }
 
-func publish(m model, r run) error {
-	if err := os.MkdirAll("reports", 0755); err != nil {
-		return err
-	}
+func summarize(r run) (string, string) {
 	passed, failed := 0, 0
 	for _, tc := range r.Cases {
 		switch tc.Status {
@@ -115,10 +114,14 @@ func publish(m model, r run) error {
 		status = "Failed"
 	}
 	summary := fmt.Sprintf("%s — %d passed, %d failed, %d inconclusive", status, passed, failed, len(r.Cases)-passed-failed)
+	return status, summary
+}
+
+func renderReport(r run, summary string) string {
 	var md strings.Builder
 	fmt.Fprintf(&md, "# Compatibility detector audit\n\n**%s** · %s · %s\n\n", r.Control, summary, r.Cases[0].Start.Format("2006-01-02 15:04:05 UTC"))
 	fmt.Fprintf(&md, "[Source](https://github.com/gemaraproj/gemara/commit/%s) · %s · baseline SHA-256 `%s`\n\n", r.Source, r.Baseline, r.BaselineSHA256)
-	md.WriteString("A pass means the checker behaved as expected. The stale input violates the policy. The removal tests whether a new break remains visible.\n\n| Case | Expected | Observed | Verdict |\n|---|---|---|---|\n")
+	md.WriteString("A pass means the observed diagnostics matched the prediction. Only TC-001 is an acceptable input. TC-004 exposes a limitation even though the test passes.\n\n| Case | Expected | Observed | Verdict |\n|---|---|---|---|\n")
 	for _, tc := range r.Cases {
 		fmt.Fprintf(&md, "| [%s](../evidence/%s/check.log) | %s | %s | %s |\n", tc.ID, tc.ID, tc.Expected, tc.Actual, tc.Status)
 	}
@@ -126,14 +129,28 @@ func publish(m model, r run) error {
 	for _, tc := range r.Cases {
 		fmt.Fprintf(&md, "- %s — %s\n", tc.ID, tc.Advice)
 	}
-	md.WriteString("\nThis automated assessment covers only the pinned scenarios. An active exception can still mask another change sharing its check ID and schema.\n")
+	if r.Cases[2].Status == "Passed" && r.Cases[3].Status == "Passed" {
+		md.WriteString("\n## What the comparison shows\n\nTC-003 and TC-004 delete the same field. With the historical list, four exceptions become active and suppress the four removal diagnostics. The checker still rejects the input because 66 other exceptions are unused. Review active exceptions as well as unused ones. This automated assessment covers only the pinned scenarios.\n")
+	}
+	return md.String()
+}
+
+func publish(m model, r run) error {
+	if err := os.MkdirAll("reports", 0755); err != nil {
+		return err
+	}
+	status, summary := summarize(r)
+	evaluation, audit := nativeLogs(m, r, status, summary)
 	if err := writeJSON("reports/results.json", r, ""); err != nil {
 		return err
 	}
-	if err := nativeLogs(m, r, status, summary); err != nil {
+	if err := writeJSON("evidence/evaluation.json", evaluation, "EvaluationLog"); err != nil {
 		return err
 	}
-	if err := os.WriteFile("reports/audit-report.md", []byte(md.String()), 0644); err != nil {
+	if err := writeJSON("reports/audit.json", audit, "AuditLog"); err != nil {
+		return err
+	}
+	if err := os.WriteFile("reports/audit-report.md", []byte(renderReport(r, summary)), 0644); err != nil {
 		return err
 	}
 	fmt.Println(summary, "→ reports/audit-report.md")

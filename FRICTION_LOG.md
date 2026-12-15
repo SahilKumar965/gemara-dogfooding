@@ -1,18 +1,33 @@
 # Onboarding friction
 
-## F-01 · Reading the policy with the Go SDK
+## From the tutorial to this exercise
 
-**Status** — Reproduced. Local workaround in place. Version compatibility issue, no upstream defect assumed.
+The [earlier walkthrough and seven findings](https://github.com/SahilKumar965/gemara-onboarding-journey/blob/265389d676e82d9836854997717b741c0790c81e/friction-log.md) informed these choices. The tutorial findings describe a separate exercise.
 
-**Task and expectation** — Read the same role-based Policy with CUE and the latest published SDK.
+| Tutorial observation | How this project responds |
+|---|---|
+| F01 · CUE missing from PATH | Quick start checks the CLI version before running the examples. |
+| F02 · Confusing group diagnostic | A negative test verifies that the missing group appears in the diagnostic. |
+| F03 · Missing FAQ explanation | Policy imports and the assessment plan make the chosen control explicit. |
+| F04 · Different URLs between steps | A pinned revision and a release digest identify the comparison inputs. |
+| F05 · Repeated validation instructions | The command table distinguishes replaying stored evidence from generating new evidence. |
+| F06 · Incorrect references accepted | Go checks catalog, risk, guidance and assessment links after CUE checks their shape. |
+| F07 · Unclear prerequisites | The demo includes all input documents and lists the required tools. |
 
-**Reproduce** — Run `make validate`, then `go test ./cmd/evaluator -run TestSDKContactFormat -v`. The regression test calls the decoder on the original file and expects the diagnostic below.
+<a id="f-01"></a>
+## F-01 · A policy can pass the wrong schema
 
-**Observed** — CUE accepts the document. Direct decoding returns `[23:17] string was used where mapping is expected` at `responsible: [reviewer]`.
+**Resolved locally.** The original exercise declared Gemara 1.6.0 but validated against the checker branch. That branch uses stakeholder role IDs. Released v1.6.0 expects inline contact objects, as does the pinned SDK. Direct SDK decoding of the earlier policy failed at `responsible: [reviewer]`.
 
-**Cause** — [SDK schema version](https://github.com/gemaraproj/go-gemara/blob/v0.13.0/version.go) is v1.5.0. Its [RACI type](https://github.com/gemaraproj/go-gemara/blob/v0.13.0/generated_types.go) uses inline contacts. The [PR policy](https://github.com/gemaraproj/gemara/blob/85c52e982094863160a9d6ad80784b22081d554d/policy.cue) references stakeholder roles.
+**Reproduce the difference** after `make setup`. Run from the project root. The first command should succeed and the second should reject the released contact format.
 
-**Workaround and suggestion** — Validate the original using CUE. Drop only contacts and stakeholders in the SDK projection. Add a schema-to-SDK compatibility table with a role-based policy example to onboarding materials. Retest the original file before removing the adapter.
+```bash
+cue vet -c -d '#Policy' github.com/gemaraproj/gemara@v1.6.0 artifacts/policy.yaml
+(cd .cache/schema && cue vet -c -d '#Policy' . ../../artifacts/policy.yaml)
+go test ./cmd/evaluator -run TestSDKContactFormat -v
+```
+
+**Resolution.** The exercise uses inline contacts and validates every artifact against the release declared in its metadata. The SDK reads the entire policy directly. The checker still compares its own candidate against the release OpenAPI baseline. A guide pairing each SDK with a tested policy would help newcomers choose a compatible example.
 
 ## F-02 · Checking a nested removal
 

@@ -7,7 +7,6 @@ import (
 	"slices"
 
 	g "github.com/gemaraproj/go-gemara"
-	"github.com/goccy/go-yaml"
 )
 
 type model struct {
@@ -17,24 +16,10 @@ type model struct {
 	Risk     g.RiskCatalog
 }
 
-// SDK v0.13.0 expects inline contacts. CUE checks role bindings on the original.
-// Only project the fields used by the evaluator. Never rewrite the policy.
 func load[T any](name string, dst *T) error {
 	b, err := os.ReadFile("artifacts/" + name + ".yaml")
 	if err != nil {
 		return err
-	}
-	if name == "policy" {
-		var doc map[string]any
-		if err = yaml.Unmarshal(b, &doc); err != nil {
-			return err
-		}
-		delete(doc, "contacts")
-		delete(doc, "stakeholders")
-		b, err = yaml.Marshal(doc)
-		if err != nil {
-			return err
-		}
 	}
 	v, err := g.Decode[T](b)
 	if err != nil {
@@ -77,6 +62,11 @@ func declared(from, to g.Metadata, title string) bool {
 // The exercise deliberately models one control, one plan and one requirement.
 func (m model) check() error {
 	c, p, r, h := m.Catalog, m.Policy, m.Risk, m.Guidance
+	for _, meta := range []g.Metadata{c.Metadata, p.Metadata, r.Metadata, h.Metadata} {
+		if meta.GemaraVersion != "1.6.0" {
+			return fmt.Errorf("%s must declare Gemara 1.6.0", meta.Id)
+		}
+	}
 	if len(c.Controls) != 1 || c.Controls[0].Id != "GEM-BC-001" || len(c.Controls[0].AssessmentRequirements) != 1 {
 		return fmt.Errorf("expected GEM-BC-001 with one requirement")
 	}

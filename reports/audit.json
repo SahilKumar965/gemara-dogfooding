@@ -41,7 +41,7 @@
       "description": "TC-001 expected exit 0 with five exceptions. Observed exit 0, 0 unused, 0 breaks. See evidence/TC-001/check.log. Recheck retained entries when the baseline changes.",
       "evidence": [
         {
-          "collected-at": "2026-12-15T16:46:55.88968839Z",
+          "collected-at": "2026-12-15T19:36:26.8511517Z",
           "description": "Checker outcome and SHA-256 digests of the stored inputs and normalized output.",
           "id": "EV-TC-001",
           "payload": {
@@ -70,7 +70,7 @@
       "description": "TC-002 expected exit 1 with 70 unused pairs. Observed exit 1, 70 unused, 0 breaks. See evidence/TC-002/check.log. Review and remove the unused pairs as in PR #731.",
       "evidence": [
         {
-          "collected-at": "2026-12-15T16:46:56.176276779Z",
+          "collected-at": "2026-12-15T19:36:27.08201903Z",
           "description": "Checker outcome and SHA-256 digests of the stored inputs and normalized output.",
           "id": "EV-TC-002",
           "payload": {
@@ -99,7 +99,7 @@
       "description": "TC-003 expected exit 1 with four objective removals. Observed exit 1, 0 unused, 4 breaks. See evidence/TC-003/check.log. Restore Control.objective before merging the simulated change.",
       "evidence": [
         {
-          "collected-at": "2026-12-15T16:46:56.423946016Z",
+          "collected-at": "2026-12-15T19:36:27.324671364Z",
           "description": "Checker outcome and SHA-256 digests of the stored inputs and normalized output.",
           "id": "EV-TC-003",
           "payload": {
@@ -107,7 +107,8 @@
             "baseline-sha256": "2e9b5ee061fbd548c4aee108d3ee211d6f0f63b3ce15aa5c98794a93784c2a6b",
             "exit": 1,
             "log": "evidence/TC-003/check.log",
-            "log-sha256": "6c6c9f5d3986e85e36e93b1305088295f40957ed38a8855be304c64e03705e8b"
+            "log-sha256": "6c6c9f5d3986e85e36e93b1305088295f40957ed38a8855be304c64e03705e8b",
+            "patch-sha256": "3bc0f62d0fe8a60bcdfa3a26a114e032cc1d482216bed9ac0f0e25188fd7aa7e"
           },
           "type": "CommandResult"
         }
@@ -115,9 +116,39 @@
       "id": "TC-003",
       "title": "TC-003 Passed",
       "type": "Strength"
+    },
+    {
+      "criteria-reference": {
+        "entries": [
+          {
+            "reference-id": "GEM-BC-001"
+          }
+        ],
+        "reference-id": "BC-CONTROLS"
+      },
+      "description": "TC-004 expected exit 1 with 66 unused pairs and four removals masked. Observed exit 1, 66 unused, 0 breaks. See evidence/TC-004/check.log. The old list hides four removals. Reject the change, clean up the list and repeat TC-003.",
+      "evidence": [
+        {
+          "collected-at": "2026-12-15T19:36:27.56204967Z",
+          "description": "Checker outcome and SHA-256 digests of the stored inputs and normalized output.",
+          "id": "EV-TC-004",
+          "payload": {
+            "allowlist-sha256": "3e90a5d5c91cbeb9426d9ae635c9d3372940e2e4cc01f2e8a78029a5e97d6c2b",
+            "baseline-sha256": "2e9b5ee061fbd548c4aee108d3ee211d6f0f63b3ce15aa5c98794a93784c2a6b",
+            "exit": 1,
+            "log": "evidence/TC-004/check.log",
+            "log-sha256": "cd05cd78ceb4f3d9bf8a17a667204a258b1db1a78cbd8fce88f05f396bf01b94",
+            "patch-sha256": "3bc0f62d0fe8a60bcdfa3a26a114e032cc1d482216bed9ac0f0e25188fd7aa7e"
+          },
+          "type": "CommandResult"
+        }
+      ],
+      "id": "TC-004",
+      "title": "TC-004 Passed",
+      "type": "Observation"
     }
   ],
-  "summary": "Passed — 3 passed, 0 failed, 0 inconclusive",
+  "summary": "Passed — 4 passed, 0 failed, 0 inconclusive",
   "target": {
     "id": "85c52e982094863160a9d6ad80784b22081d554d",
     "name": "Gemara breaking-check",

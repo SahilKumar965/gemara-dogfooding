@@ -1,0 +1,2 @@
+# Unified diffs preserve the leading context space and original indentation.
+evidence/*/change.patch -whitespace

@@ -4,13 +4,13 @@ Can Gemara catch an obsolete schema exception before it hides a future breaking 
 
 **[Read the recorded audit](reports/audit-report.md)** · [Reproduce the run](#quick-start) · [Mentor walkthrough](docs/walkthrough.md) · [Onboarding friction](FRICTION_LOG.md)
 
-**AI disclosure** — OpenAI Codex generated the initial Go implementation, governance examples, tests, workflow and documentation from Sahil Kumar’s project brief. The recorded results come from running the pinned upstream checker. Sahil also ran the demo and verification locally.
-
 ## Why this case matters
 
 In [issue #703](https://github.com/gemaraproj/gemara/issues/703), Sahil Kumar showed that removing the required `Control.objective` property could pass a compatibility check. An exception matches a **check ID and schema**. It can cover multiple properties. When the release baseline moved, exceptions left behind could silently cover an unrelated future removal.
 
-[PR #731](https://github.com/gemaraproj/gemara/pull/731) cleaned up the file. [PR #743](https://github.com/gemaraproj/gemara/pull/743) added detection of unused entries. This project runs that implementation directly. Sahil's [PR #700](https://github.com/gemaraproj/gemara/pull/700) also improved duplicate-ID diagnostics, a separate example of making schemas easier to use.
+[PR #731](https://github.com/gemaraproj/gemara/pull/731) cleaned up the file. [PR #743](https://github.com/gemaraproj/gemara/pull/743) proposes detecting unused entries. This project runs that implementation directly. Sahil's [PR #700](https://github.com/gemaraproj/gemara/pull/700) also improved duplicate-ID diagnostics, a separate example of making schemas easier to use.
+
+**Key finding.** Removing the very same field produces four diagnostics with the cleaned list and zero with the historical list. Both runs exit 1. Reading only the exit code would miss the difference. [Compare the evidence](#observed-run).
 
 ## Quick start
 
@@ -23,11 +23,12 @@ go version
 go install cuelang.org/go/cmd/cue@v0.18.0
 export PATH="$(go env GOPATH)/bin:$PATH"
 cue version
+make verify
 make demo
 make verify
 ```
 
-The first run needs GitHub and Go module access. No GitHub login is required. Run one evaluation at a time. Each run replaces the current evidence and reports. Save a copy first if you need history.
+The first run needs access to Go modules and the CUE registry. A fresh demo also downloads the Gemara revision and release asset from GitHub. No GitHub login is required. Run one evaluation at a time. Each evaluation replaces the current evidence and reports. Save a copy first if you need history.
 
 | Command | Purpose |
 |---|---|
@@ -36,10 +37,10 @@ The first run needs GitHub and Go module access. No GitHub login is required. Ru
 | `make validate` | Run setup, CUE validation, an invalid-group test and SDK reference checks |
 | `.cache/evaluator inspect` | Print the policy, control and requirement after building |
 | `make test` | Check formatting, Go vet, unit tests and recorded evidence |
-| `make evaluate` | Validate, run all three real comparisons and generate reports |
+| `make evaluate` | Validate, run all four comparisons and generate reports |
 | `make report` | Evaluate and print a fresh Markdown report |
 | `make demo` | Run tests and the full report workflow |
-| `make verify` | Recheck saved evidence and validate native logs after setup |
+| `make verify` | Check saved evidence, all four artifacts and both logs without rebuilding the checker |
 
 ## How dogfooding works
 
@@ -76,17 +77,21 @@ The proposed policy assigns Sahil the exercise reviewer role. Severity and risk 
 | [TC-001](evidence/TC-001/check.log) | Five retained RACI pairs | Exit 0, no unused entries or breaks | Passed |
 | [TC-002](evidence/TC-002/check.log) | 75 pairs from before #731 | Exit 1, exactly 70 unused pairs | Passed |
 | [TC-003](evidence/TC-003/check.log) | Five pairs and [one deleted field](evidence/TC-003/change.patch) | Exit 1, four removals | Passed |
+| [TC-004](evidence/TC-004/check.log) | Historical 75 pairs and [the same deletion](evidence/TC-004/change.patch) | Exit 1, 66 unused pairs, no removal diagnostics | Passed |
 
-The **checker** is the evaluation target. TC-002 violates the proposed policy and the checker rejects it correctly. TC-003 checks that both request and response removals remain visible on Control and ControlCatalog. It isolates the deletion with the clean list, as in the guide. The combined deletion-plus-extra-stale-entry variant from #743 is outside these three cases.
+**Why did the count fall from 70 to 66?** Four historical exceptions now match the deleted property. They cover request and response removals on both Control and ControlCatalog. An exception counts as used even if the new change was never intended to be allowed. The checker rejects TC-004 because of the other 66 unused entries. The audit records this limitation as an observation.
+
+**What passed?** All four tests predicted the checker’s behavior correctly. Only TC-001 is acceptable under the exercise’s release criteria. The other three require review. The checker alone cannot decide whether an active exception is justified.
 
 [results.json](reports/results.json) records UTC times, actual exit codes, commands, input and log hashes, expectations, recommendations and source commits. The combined command logs replace the absolute worktree prefix with `./`. The checker prints warnings about CUE rules OpenAPI cannot express. Passing this comparison covers only the projected contract. A live exception can still cover a new change with the same pair.
 
 ## Reproducibility and limitations
 
-- [Pinned source](https://github.com/gemaraproj/gemara/tree/85c52e982094863160a9d6ad80784b22081d554d) supplies the CUE definitions, checker and clean file. [The parent of #731](https://github.com/gemaraproj/gemara/blob/c74b1415b4dc3d770a31ef9d6e341fb5fa343f2c/.oasdiff-allow) supplies the old file. [v1.6.0](https://github.com/gemaraproj/gemara/releases/tag/v1.6.0) supplies the OpenAPI baseline. Artifact metadata identifies the release family. Validation uses the PR schemas, which include experimental changes.
-- [go-gemara v0.13.0](https://pkg.go.dev/github.com/gemaraproj/go-gemara@v0.13.0) targets schema v1.5.0. The Go adapter omits contacts and stakeholders in memory when reading the policy. CUE validates the complete file. See [F-01](FRICTION_LOG.md) before upgrading.
+- [Pinned source](https://github.com/gemaraproj/gemara/tree/85c52e982094863160a9d6ad80784b22081d554d) supplies the checker, candidate schema and clean list. [The parent of #731](https://github.com/gemaraproj/gemara/blob/c74b1415b4dc3d770a31ef9d6e341fb5fa343f2c/.oasdiff-allow) supplies the historical list.
+- [Gemara v1.6.0](https://github.com/gemaraproj/gemara/releases/tag/v1.6.0) supplies the OpenAPI baseline and the released CUE definitions used to validate the four exercise artifacts and two generated logs. The experimental policy format on the checker branch differs from the release. See [F-01](FRICTION_LOG.md#f-01).
+- [go-gemara v0.13.0](https://pkg.go.dev/github.com/gemaraproj/go-gemara@v0.13.0) targets schema v1.5.0. It reads the four inputs directly, including the policy contacts. The tests cover the fields used here. Other v1.6.0 features may behave differently.
 - Tests compare the complete unused set and all four diagnostic identities. Unexpected execution errors, missing projection output and skipped checks cannot pass. Setup failures stop before reporting. Check timestamps before relying on previously saved results.
-- The CLI parser is specific to this revision. Future work could use structured upstream diagnostics, run the mixed case and compare successive releases. See the [walkthrough](docs/walkthrough.md) for review questions.
+- The CLI parser is specific to this revision. Future work could use structured upstream diagnostics, test a single active exception and compare successive releases. See the [walkthrough](docs/walkthrough.md) for review questions.
 
 ## License and attribution
 

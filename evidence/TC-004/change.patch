@@ -1,0 +1,12 @@
+diff --git a/controlcatalog.cue b/controlcatalog.cue
+index 1fac9e0..4995984 100644
+--- a/controlcatalog.cue
++++ b/controlcatalog.cue
+@@ -45,7 +45,6 @@ import "list"
+ 	title: string
+ 
+ 	// objective is a unified statement of intent, which may encompass multiple situationally applicable requirements
+-	objective: string
+ 
+ 	// group references by id a catalog group that this control belongs to
+ 	group: string @go(Group)

@@ -17,10 +17,10 @@ import (
 )
 
 type result struct {
-	ID, Expected, Actual, Status, Advice string
-	Start, End                           time.Time
-	Exit, Entries, Unused, Breaks        int
-	Command, AllowSHA256, LogSHA256      string
+	ID, Expected, Actual, Status, Advice         string
+	Start, End                                   time.Time
+	Exit, Entries, Unused, Breaks                int
+	Command, AllowSHA256, LogSHA256, PatchSHA256 string
 }
 
 type run struct {
@@ -80,10 +80,20 @@ func (r *result) judge(log string, clean, old []string) {
 	case "TC-001":
 		pass = r.Exit == 0 && r.Entries == 5 && !inUnused && !finished && len(breaks) == 0
 		r.Advice = "Recheck retained entries when the baseline changes."
-	case "TC-002":
-		want := slices.DeleteFunc(slices.Clone(old), func(x string) bool { return slices.Contains(clean, x) })
-		pass = r.Exit == 1 && r.Entries == 75 && len(unused) == 70 && slices.Equal(unused, want) && len(breaks) == 0 && !finished
+	case "TC-002", "TC-004":
+		// Removing objective activates four previously unused exceptions.
+		// Check their identities, not just the resulting count.
+		used := slices.Clone(clean)
+		if r.ID == "TC-004" {
+			used = append(used, "request-property-removed Control", "request-property-removed ControlCatalog",
+				"response-required-property-removed Control", "response-required-property-removed ControlCatalog")
+		}
+		want := slices.DeleteFunc(slices.Clone(old), func(x string) bool { return slices.Contains(used, x) })
+		pass = r.Exit == 1 && r.Entries == 75 && inUnused && len(unused) == 75-len(used) && slices.Equal(unused, want) && len(breaks) == 0 && !finished
 		r.Advice = "Review and remove the unused pairs as in PR #731."
+		if r.ID == "TC-004" {
+			r.Advice = "The old list hides four removals. Reject the change, clean up the list and repeat TC-003."
+		}
 	case "TC-003":
 		found := map[string]bool{}
 		for _, line := range breaks {
@@ -139,12 +149,15 @@ func evaluate(m model, work string) error {
 		{"TC-001", "exit 0 with five exceptions", schema, clean},
 		{"TC-002", "exit 1 with 70 unused pairs", schema, old},
 		{"TC-003", "exit 1 with four objective removals", work, clean},
+		{"TC-004", "exit 1 with 66 unused pairs and four removals masked", work, old},
 	} {
 		dir := "evidence/" + tc.id
 		if err := os.MkdirAll(dir, 0755); err != nil {
 			return err
 		}
-		if tc.id == "TC-003" {
+		var patchHash string
+		if tc.dir == work {
+			patchHash = digest([]byte(diff + "\n"))
 			if err := os.WriteFile(dir+"/change.patch", []byte(diff+"\n"), 0644); err != nil {
 				return err
 			}
@@ -155,7 +168,7 @@ func evaluate(m model, work string) error {
 		args := []string{"breaking-check", "--schema", ".", "--base", "../openapi.yaml", "--allow", "../../" + dir + "/allowlist.txt"}
 		cmd := exec.Command("../checker", args...)
 		cmd.Dir = tc.dir
-		r := result{ID: tc.id, Expected: tc.expected, Entries: len(pairs(tc.allow)), Command: strings.Join(cmd.Args, " "), AllowSHA256: digest(tc.allow), Start: time.Now().UTC()}
+		r := result{ID: tc.id, Expected: tc.expected, PatchSHA256: patchHash, Entries: len(pairs(tc.allow)), Command: strings.Join(cmd.Args, " "), AllowSHA256: digest(tc.allow), Start: time.Now().UTC()}
 		out, err := cmd.CombinedOutput()
 		r.End = time.Now().UTC()
 		if err != nil {
@@ -188,7 +201,7 @@ func runCLI() error {
 		return err
 	}
 	c := m.Catalog.Controls[0]
-	fmt.Printf("SDK %s schema: loaded guidance, risk, controls and policy projection. References verified.\n%s → %s → %s\n", g.SchemaVersion, m.Policy.Title, c.Id, c.AssessmentRequirements[0].Text)
+	fmt.Printf("SDK %s schema: loaded guidance, risk, controls and policy. References verified.\n%s → %s → %s\n", g.SchemaVersion, m.Policy.Title, c.Id, c.AssessmentRequirements[0].Text)
 	if len(os.Args) == 2 && os.Args[1] == "inspect" {
 		return nil
 	}
