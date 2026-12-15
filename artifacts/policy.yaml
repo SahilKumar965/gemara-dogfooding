@@ -3,12 +3,12 @@ metadata:
   id: BC-POLICY
   type: Policy
   gemara-version: "1.6.0"
-  version: "1.0.0"
+  version: "1.1.0"
   description: Proposed policy for this exercise. Review and remove obsolete exceptions.
   author: {id: codex, name: OpenAI Codex, type: Software}
   mapping-references:
-    - {id: BC-CONTROLS, title: Schema compatibility controls, version: "1.0.0"}
-    - {id: BC-RISKS, title: Compatibility risks, version: "1.0.0"}
+    - {id: BC-CONTROLS, title: Schema compatibility controls, version: "1.1.0"}
+    - {id: BC-RISKS, title: Compatibility risks, version: "1.1.0"}
 contacts:
   responsible:
     - {name: Sahil Kumar, affiliation: Independent contributor}
@@ -23,6 +23,8 @@ risks:
   mitigated:
     - id: M-01
       risk: {reference-id: BC-RISKS, entry-id: R-01}
+    - id: M-02
+      risk: {reference-id: BC-RISKS, entry-id: R-02}
 adherence:
   assessment-plans:
     - id: PLAN-01
@@ -31,4 +33,10 @@ adherence:
       evaluation-methods:
         - {id: breaking-check, type: Behavioral, mode: Automated, required: true}
       evidence-requirements: Capture baseline digest, revision, allowlist, output and exit status.
-  non-compliance: Block the change until obsolete exceptions are reviewed and removed.
+    - id: PLAN-02
+      requirement-id: GEM-BC-002-AR01
+      frequency: On schema or baseline changes
+      evaluation-methods:
+        - {id: approved-pairs, type: Behavioral, mode: Automated, required: true}
+      evidence-requirements: Compare submitted pairs with the five pinned RACI pairs and record removal diagnostics.
+  non-compliance: Hold the release for unused or unapproved exceptions, breaking changes, or inconclusive evidence.

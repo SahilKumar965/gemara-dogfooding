@@ -3,22 +3,25 @@
 ## A five-minute mentor demo
 
 1. **Show the original failure.** Open [#703](https://github.com/gemaraproj/gemara/issues/703). Explain how a broad exception intended for one baseline could hide another property removal. Distinguish the cleanup in #731 from the recurring check in #743.
-2. **Trace the decision.** Open [policy.yaml](../artifacts/policy.yaml). Follow BC-CONTROLS to GEM-BC-001 and match PLAN-01 to GEM-BC-001-AR01. Read its single sentence aloud. Explain why R-01 matters to a downstream client.
-3. **Run the experiment.** Use `make verify` to check the saved results, then `make demo` to regenerate them. Point out the invalid-group rejection. A successful schema check answers whether the document is valid. The Go checks answer whether the documents agree.
-4. **Read the evidence.** Run the commands below. Point to the four diagnostics and explain why the negative cases are successful tests.
-5. **Discuss onboarding.** Show [F-01](../FRICTION_LOG.md#f-01) and the inline contact test. Explain what a first-time contributor would need to know about SDK and schema releases. This demonstrates the mentorship skills of using the model, validating evidence and turning an obstacle into a reproducible documentation proposal.
+2. **Trace both controls.** Start with [the policy](../artifacts/policy.yaml). PLAN-01 checks whether exceptions match. PLAN-02 checks whether they are approved and whether any breaks remain visible. An active exception can still lack approval.
+3. **Run the experiment.** Run `make verify` and `make demo`. The overall policy result is Failed because this suite deliberately contains unsafe inputs. All six detector predictions should pass.
+4. **Compare the inputs.** The first two commands below print nothing on success. They establish that the nine pairs stay fixed and that TC-005 uses the exact removal from TC-003. The next two show the four removals and their matching exceptions.
+5. **Show the decision.** TC-001 passes the local gate. TC-005 returns Hold even though the underlying checker exits 0. Explain why reading only the exit code would hide the deletion.
 
 ```bash
-grep -A 4 'unused allowlist entries' evidence/TC-002/check.log
-cat evidence/TC-003/change.patch
+cmp evidence/TC-005-before/allowlist.txt evidence/TC-005/allowlist.txt
+cmp evidence/TC-003/change.patch evidence/TC-005/change.patch
 grep '^ERR' evidence/TC-003/check.log
-cmp evidence/TC-003/change.patch evidence/TC-004/change.patch
-LC_ALL=C comm -23 <(sed -n '/^Error: unused allowlist entries/,$p' evidence/TC-002/check.log | tail -n +2 | LC_ALL=C sort) <(sed -n '/^Error: unused allowlist entries/,$p' evidence/TC-004/check.log | tail -n +2 | LC_ALL=C sort)
+grep -A 4 'unused allowlist entries' evidence/TC-005-before/check.log
 cat reports/audit-report.md
-make verify
+make gate CASE=TC-001
+# This final command should print Hold and exit nonzero.
+make gate CASE=TC-005
 ```
 
-The Bash comparison should print four pairs. They match the two removal types on Control and ControlCatalog. Both runs with the deletion exit 1. In TC-003 the checker reports the removal, while in TC-004 it reports only unused exceptions. The team would need to review active exceptions to catch this blind spot.
+## A second exercise with the Go SDK
+
+Run `make check-summary`. The SDK should accept the recorded Failed outcome as consistent, then reject a copy that reports Passed. Walk through [the roll-up check](../cmd/evaluator/consistency.go). Point out the difference between a structurally valid document and a reliable summary. See [the friction log](../FRICTION_LOG.md) for examples and reproduction steps.
 
 ## What each part does
 
@@ -35,11 +38,13 @@ The Bash comparison should print four pairs. They match the two removal types on
 | cmd/evaluator/model.go | Decode artifacts with the SDK and verify the exercise's cross-document links |
 | cmd/evaluator/main.go | Invoke the checker, collect output and classify the exact diagnostics |
 | cmd/evaluator/report.go | Write and validate native logs and render the JSON and Markdown summaries |
+| cmd/evaluator/verify.go | Recompute the decision from pinned inputs, compare reports and enforce a selected case |
+| cmd/evaluator/consistency.go and scripts/check-summary.sh | Read typed SDK logs and challenge the summary with a conflicting example |
 | cmd/evaluator/main_test.go | Reject broken links, false successes, incorrect paths and inconsistent evidence |
 | evidence/TC-*/allowlist.txt and check.log | Preserve the input and combined output per case |
-| TC-003 and TC-004 change.patch files | Record the exact schema mutation |
+| TC-003, TC-004 and TC-005 patches | Record the exact schema mutation |
 | evidence/evaluation.json | Store native assessment outcomes with inline evidence |
-| reports/results.json, audit.json and audit-report.md | Supply detailed run data, a native audit and a human review |
+| reports/results.json, audit.json and audit-report.md | Supply detailed run data, a native audit and a readable report |
 | .gitignore | Keep the private build and source cache outside version control |
 
 ## Questions to prepare for

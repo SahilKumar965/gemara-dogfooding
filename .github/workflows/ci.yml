@@ -17,3 +17,11 @@ jobs:
       - run: make verify
       - run: make demo
       - run: make verify
+      - name: Check the simulated release decisions
+        run: |
+          .cache/evaluator gate TC-001
+          if output=$(.cache/evaluator gate TC-005 2>&1); then
+            echo "TC-005 unexpectedly allowed"
+            exit 1
+          fi
+          grep -F 'TC-005: Hold' <<< "$output"

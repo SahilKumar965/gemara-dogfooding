@@ -3,7 +3,7 @@ metadata:
   id: BC-RISKS
   type: RiskCatalog
   gemara-version: "1.6.0"
-  version: "1.0.0"
+  version: "1.1.0"
   description: Proposed qualitative risk assessment for this exercise.
   author: {id: codex, name: OpenAI Codex, type: Software}
 groups:
@@ -12,6 +12,12 @@ risks:
   - id: R-01
     group: consumers
     title: Undetected contract regression
-    description: A stale exception can match a later removal on the same schema.
+    description: Unused exceptions can accumulate across baseline updates and outlive their original purpose.
     severity: High
     impact: Downstream clients relying on required properties may fail.
+  - id: R-02
+    group: consumers
+    title: An active exception hides an unapproved change
+    description: A broad exception becomes active when a different required property is removed. A green check may conceal the loss.
+    severity: High
+    impact: A release reviewer could approve an incompatible schema based on exit status alone.

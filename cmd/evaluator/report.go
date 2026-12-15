@@ -2,20 +2,40 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 
 	g "github.com/gemaraproj/go-gemara"
+	"github.com/goccy/go-yaml"
 )
 
-type object = map[string]any
+// The SDK has optional value structs (owner, contact, source). Use the YAML
+// encoder in JSON mode to omit zero structs rather than emitting empty references.
+func encode(v any) ([]byte, error) {
+	switch v.(type) {
+	case g.AuditLog, g.EvaluationLog:
+		raw, err := yaml.MarshalWithOptions(v, yaml.JSON())
+		if err != nil {
+			return nil, err
+		}
+		var out bytes.Buffer
+		if err = json.Indent(&out, bytes.TrimSpace(raw), "", "  "); err != nil {
+			return nil, err
+		}
+		return out.Bytes(), nil
+	default:
+		return json.MarshalIndent(v, "", "  ")
+	}
+}
 
 func writeJSON(path string, v any, schema string) error {
-	data, err := json.MarshalIndent(v, "", "  ")
+	data, err := encode(v)
 	if err != nil {
 		return err
 	}
@@ -37,63 +57,70 @@ func writeJSON(path string, v any, schema string) error {
 	return nil
 }
 
-func reference(meta g.Metadata, title string) object {
-	return object{"id": meta.Id, "title": title, "version": meta.Version}
+func reference(meta g.Metadata, title string) g.MappingReference {
+	return g.MappingReference{Id: meta.Id, Title: title, Version: meta.Version}
 }
 
-func entry(doc, id string) object { return object{"reference-id": doc, "entry-id": id} }
+type payload struct {
+	Case, Test, Decision, Command    string
+	Exit, Unused, Unapproved, Breaks int
+	LogSHA256                        string `yaml:"log-sha256"`
+	AllowSHA256                      string `yaml:"allowlist-sha256"`
+	PatchSHA256                      string `yaml:"patch-sha256,omitempty"`
+	BaselineSHA256                   string `yaml:"baseline-sha256"`
+	Inputs                           map[string]artifact
+}
 
-func nativeLogs(m model, r run, status, summary string) (object, object) {
+func nativeLogs(m model, r run, summary string) (g.EvaluationLog, g.AuditLog, error) {
 	c, p := m.Catalog, m.Policy
-	log := func(kind string) object {
-		return object{
-			"metadata": object{"id": "BC-" + kind, "type": kind, "version": "1.0.0", "gemara-version": "1.6.0",
-				"description":        "Historical checker behavior against " + r.Baseline,
-				"author":             object{"id": "evaluator", "name": "gemara-dogfooding evaluator", "type": "Software"},
-				"mapping-references": []object{reference(c.Metadata, c.Title), reference(p.Metadata, p.Title)}},
-			"target": object{"id": r.Source, "name": "Gemara breaking-check", "type": "Software", "uri": "https://github.com/gemaraproj/gemara/commit/" + r.Source},
-		}
+	metadata := func(id string, kind g.ArtifactType) g.Metadata {
+		return g.Metadata{Id: id, Type: kind, Version: "1.1.0", GemaraVersion: "1.6.0",
+			Description:       "Policy outcomes across deliberately mixed compatibility fixtures. A failed aggregate means at least one fixture violates policy.",
+			Author:            g.Actor{Id: "evaluator", Name: "Gemara compatibility evaluator", Type: g.Software},
+			MappingReferences: []g.MappingReference{reference(c.Metadata, c.Title), reference(p.Metadata, p.Title)}}
 	}
-	var assessments, findings []object
-	for _, tc := range r.Cases {
-		outcome, kind := tc.Status, "Strength"
-		if tc.ID == "TC-004" {
-			kind = "Observation"
+	target := g.Resource{Id: r.Source, Name: "Gemara compatibility fixture suite", Type: g.Software, Uri: "https://github.com/gemaraproj/gemara/commit/" + r.Source}
+	eval := g.EvaluationLog{Metadata: metadata("BC-EvaluationLog", g.EvaluationLogArtifact), Target: target, Result: g.NotRun}
+	audit := g.AuditLog{Owner: p.Contacts, Metadata: metadata("BC-AuditLog", g.AuditLogArtifact), Target: target, Criteria: []g.ArtifactMapping{{ReferenceId: c.Metadata.Id}}}
+	for i, b := range bindings {
+		ctrl := c.Controls[i]
+		ce := &g.ControlEvaluation{Name: ctrl.Title, Control: g.EntryMapping{ReferenceId: c.Metadata.Id, EntryId: b.control}, Result: g.NotRun}
+		for _, tc := range r.Cases {
+			outcome := tc.UnusedCheck
+			stepName := tc.Command
+			if b.method == "approved-pairs" {
+				outcome = tc.ScopeCheck
+				stepName = "Compare submitted pairs with pinned RACI exceptions and check removal diagnostics"
+			}
+			var step g.AssessmentStep
+			if err := step.UnmarshalText([]byte(stepName)); err != nil {
+				return eval, audit, err
+			}
+			msg := fmt.Sprintf("%s • %s • %d unapproved • test %s • policy %v • release %s. See evidence/%s/check.log", tc.ID, tc.Actual, tc.Unapproved, tc.Status, tc.Compliance, tc.Release, tc.ID)
+			id := tc.ID + "-" + b.control
+			evidence := []g.Evidence{{Id: "EV-" + id, Type: "CommandResult", CollectedAt: g.Datetime(tc.End.Format(time.RFC3339Nano)), Description: "Pinned input identities, output digest and local release decision.",
+				Payload: payload{Case: tc.ID, Test: tc.Status, Decision: tc.Release, Command: tc.Command, Exit: tc.Exit, Unused: tc.Unused, Unapproved: tc.Unapproved, Breaks: tc.Breaks, LogSHA256: tc.LogSHA256, AllowSHA256: tc.AllowSHA256, PatchSHA256: tc.PatchSHA256, BaselineSHA256: r.BaselineSHA256, Inputs: r.Inputs}}}
+			a := &g.AssessmentLog{Requirement: g.EntryMapping{ReferenceId: c.Metadata.Id, EntryId: b.requirement}, Plan: &g.EntryMapping{ReferenceId: p.Metadata.Id, EntryId: b.plan}, Description: b.text, Result: outcome, Message: msg,
+				Applicability: ctrl.AssessmentRequirements[0].Applicability, Steps: []g.AssessmentStep{step}, StepsExecuted: 1,
+				Start: g.Datetime(tc.Start.Format(time.RFC3339Nano)), End: g.Datetime(tc.End.Format(time.RFC3339Nano)), Evidence: evidence}
+			ce.AssessmentLogs = append(ce.AssessmentLogs, a)
+			ce.Result = g.UpdateAggregateResult(ce.Result, a.Result)
+			kind := g.ResultObservation
+			switch outcome {
+			case g.Passed:
+				kind = g.ResultStrength
+			case g.Failed:
+				kind = g.ResultFinding
+			}
+			audit.Results = append(audit.Results, &g.AuditResult{Id: id, Title: fmt.Sprintf("%s %v", id, outcome), Type: kind, Description: msg + ". " + tc.Advice, Evidence: evidence,
+				CriteriaReference: g.MultiEntryMapping{ReferenceId: c.Metadata.Id, Entries: []g.ArtifactMapping{{ReferenceId: b.control}}}})
 		}
-		if outcome != "Passed" {
-			kind = "Finding"
-		}
-		if outcome == "Inconclusive" {
-			outcome = "Needs Review"
-			kind = "Observation"
-		}
-		msg := fmt.Sprintf("%s expected %s. Observed %s. See evidence/%s/check.log", tc.ID, tc.Expected, tc.Actual, tc.ID)
-		evidence := []object{{
-			"id": "EV-" + tc.ID, "type": "CommandResult", "collected-at": tc.End,
-			"description": "Checker outcome and SHA-256 digests of the stored inputs and normalized output.",
-			"payload":     object{"exit": tc.Exit, "log": "evidence/" + tc.ID + "/check.log", "log-sha256": tc.LogSHA256, "allowlist-sha256": tc.AllowSHA256, "baseline-sha256": r.BaselineSHA256},
-		}}
-		if tc.PatchSHA256 != "" {
-			evidence[0]["payload"].(object)["patch-sha256"] = tc.PatchSHA256
-		}
-		assessments = append(assessments, object{
-			"evidence":    evidence,
-			"requirement": entry(c.Metadata.Id, r.Requirement), "plan": entry(p.Metadata.Id, p.Adherence.AssessmentPlans[0].Id),
-			"description": "Check detector behavior for " + tc.ID, "result": outcome, "message": msg,
-			"applicability": c.Controls[0].AssessmentRequirements[0].Applicability, "steps": []string{tc.Command}, "steps-executed": 1, "start": tc.Start, "end": tc.End,
-		})
-		findings = append(findings, object{"id": tc.ID, "title": tc.ID + " " + tc.Status, "type": kind, "description": msg + ". " + tc.Advice,
-			"evidence":           evidence,
-			"criteria-reference": object{"reference-id": c.Metadata.Id, "entries": []object{{"reference-id": r.Control}}}})
+		ce.Message = fmt.Sprintf("%s across %d inputs returned %v", b.plan, len(r.Cases), ce.Result)
+		eval.Evaluations = append(eval.Evaluations, ce)
+		eval.Result = g.UpdateAggregateResult(eval.Result, ce.Result)
 	}
-	evaluation := log("EvaluationLog")
-	evaluation["result"] = status
-	evaluation["evaluations"] = []object{{"name": c.Controls[0].Title, "control": entry(c.Metadata.Id, r.Control), "result": status, "message": summary, "assessment-logs": assessments}}
-	audit := log("AuditLog")
-	audit["criteria"] = []object{{"reference-id": c.Metadata.Id}}
-	audit["summary"] = summary
-	audit["results"] = findings
-	return evaluation, audit
+	audit.Summary = fmt.Sprintf("Policy aggregate %v across deliberately mixed fixtures. Detector tests %s.", eval.Result, summary)
+	return eval, audit, checkRollup(&eval)
 }
 
 func summarize(r run) (string, string) {
@@ -119,28 +146,39 @@ func summarize(r run) (string, string) {
 
 func renderReport(r run, summary string) string {
 	var md strings.Builder
-	fmt.Fprintf(&md, "# Compatibility detector audit\n\n**%s** · %s · %s\n\n", r.Control, summary, r.Cases[0].Start.Format("2006-01-02 15:04:05 UTC"))
-	fmt.Fprintf(&md, "[Source](https://github.com/gemaraproj/gemara/commit/%s) · %s · baseline SHA-256 `%s`\n\n", r.Source, r.Baseline, r.BaselineSHA256)
-	md.WriteString("A pass means the observed diagnostics matched the prediction. Only TC-001 is an acceptable input. TC-004 exposes a limitation even though the test passes.\n\n| Case | Expected | Observed | Verdict |\n|---|---|---|---|\n")
+	fmt.Fprintf(&md, "# Compatibility audit\n\n**Detector tests** · %s · %s\n\n", summary, r.Cases[0].Start.Format("2006-01-02 15:04:05 UTC"))
+	fmt.Fprintf(&md, "[Checker](https://github.com/gemaraproj/gemara/commit/%s) · %s · OpenAPI SHA-256 `%s`\n\n", r.Source, r.Baseline, r.BaselineSHA256)
+	md.WriteString("The test column measures whether the checker behaved as predicted. The policy columns assess each input. A release needs both controls to pass and the checker to exit successfully.\n\n")
+	md.WriteString("| Case | CLI exit | Unused | Unapproved | Breaks reported | Test | BC-001 | BC-002 | Policy | Release |\n|---|---:|---:|---:|---:|---|---|---|---|---|\n")
+	overall := g.NotRun
 	for _, tc := range r.Cases {
-		fmt.Fprintf(&md, "| [%s](../evidence/%s/check.log) | %s | %s | %s |\n", tc.ID, tc.ID, tc.Expected, tc.Actual, tc.Status)
+		overall = g.UpdateAggregateResult(overall, tc.Compliance)
+		fmt.Fprintf(&md, "| [%s](../evidence/%s/check.log) | %d | %d | %d | %d | %s | %v | %v | %v | **%s** |\n", tc.ID, tc.ID, tc.Exit, tc.Unused, tc.Unapproved, tc.Breaks, tc.Status, tc.UnusedCheck, tc.ScopeCheck, tc.Compliance, tc.Release)
 	}
-	md.WriteString("\n## Review actions\n\n")
+	fmt.Fprintf(&md, "\n**Policy aggregate across all fixtures** — %v. Negative examples deliberately violate the policy. Each row is a separate simulated release decision.\n\n", overall)
+	if status, _ := summarize(r); status == "Passed" {
+		md.WriteString("## Why exit 0 can still mean Hold\n\nTC-003 and TC-004 delete the same field. Four old exceptions hide the removal diagnostics in TC-004. The remaining 66 unused pairs still trigger exit 1.\n\nTC-005-before and TC-005 use the same nine pairs. Deleting `Control.objective` activates all four unapproved pairs and changes the checker exit from 1 to 0. GEM-BC-001 passes, but GEM-BC-002 still blocks the simulated release.\n\n")
+	}
+	md.WriteString("## Review actions\n\n")
 	for _, tc := range r.Cases {
 		fmt.Fprintf(&md, "- %s — %s\n", tc.ID, tc.Advice)
 	}
-	if r.Cases[2].Status == "Passed" && r.Cases[3].Status == "Passed" {
-		md.WriteString("\n## What the comparison shows\n\nTC-003 and TC-004 delete the same field. With the historical list, four exceptions become active and suppress the four removal diagnostics. The checker still rejects the input because 66 other exceptions are unused. Review active exceptions as well as unused ones. This automated assessment covers only the pinned scenarios.\n")
+	md.WriteString("\n## Evaluated documents\n\n| Artifact | Version | SHA-256 |\n|---|---|---|\n")
+	for _, name := range []string{"guidance", "risk", "control-catalog", "policy"} {
+		a := r.Inputs[name]
+		fmt.Fprintf(&md, "| [%s](../artifacts/%s.yaml) | %s | `%s` |\n", a.ID, name, a.Version, a.SHA256)
 	}
 	return md.String()
 }
-
 func publish(m model, r run) error {
 	if err := os.MkdirAll("reports", 0755); err != nil {
 		return err
 	}
 	status, summary := summarize(r)
-	evaluation, audit := nativeLogs(m, r, status, summary)
+	evaluation, audit, err := nativeLogs(m, r, summary)
+	if err != nil {
+		return err
+	}
 	if err := writeJSON("reports/results.json", r, ""); err != nil {
 		return err
 	}
@@ -153,7 +191,8 @@ func publish(m model, r run) error {
 	if err := os.WriteFile("reports/audit-report.md", []byte(renderReport(r, summary)), 0644); err != nil {
 		return err
 	}
-	fmt.Println(summary, "→ reports/audit-report.md")
+	fmt.Println("Detector tests", summary, "→ reports/audit-report.md")
+	fmt.Printf("Policy aggregate across deliberately mixed fixtures: %v\n", evaluation.Result)
 	if status != "Passed" {
 		return fmt.Errorf("review evidence before accepting this run")
 	}

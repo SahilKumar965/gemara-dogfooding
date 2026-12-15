@@ -3,11 +3,11 @@ metadata:
   id: BC-CONTROLS
   type: ControlCatalog
   gemara-version: "1.6.0"
-  version: "1.0.0"
+  version: "1.1.0"
   description: Proposed controls for the independent compatibility exercise.
   author: {id: codex, name: OpenAI Codex, type: Software}
   mapping-references:
-    - {id: BC-GUIDE, title: Stable schema guidance, version: "1.0.0"}
+    - {id: BC-GUIDE, title: Stable schema guidance, version: "1.1.0"}
   applicability-groups:
     - {id: stable-schemas, title: Stable schemas, description: Released stable Gemara contracts.}
 groups:
@@ -15,7 +15,7 @@ groups:
 controls:
   - id: GEM-BC-001
     title: Detect unused compatibility exceptions
-    objective: Prevent stale exceptions from hiding future changes.
+    objective: Identify unused exceptions when the baseline or schema changes.
     group: schema-compatibility
     state: Active
     guidelines:
@@ -27,3 +27,17 @@ controls:
         applicability: [stable-schemas]
         state: Active
         recommendation: Review and remove obsolete exceptions before merging.
+  - id: GEM-BC-002
+    title: Check release exceptions against the approved baseline
+    objective: Detect unapproved exceptions even when the upstream checker exits successfully.
+    group: schema-compatibility
+    state: Active
+    guidelines:
+      - reference-id: BC-GUIDE
+        entries: [{reference-id: GL-02}]
+    assessment-requirements:
+      - id: GEM-BC-002-AR01
+        text: The candidate MUST use only the five approved RACI pairs and have no reported breaking changes.
+        applicability: [stable-schemas]
+        state: Active
+        recommendation: Review additional exceptions and restore any required fields removed by the candidate.

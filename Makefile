@@ -18,6 +18,7 @@ evaluate: validate
 report: evaluate
 	@cat reports/audit-report.md
 demo: test report
+	@bash scripts/check-summary.sh
 
 .PHONY: verify
 verify:
@@ -25,3 +26,11 @@ verify:
 	go test -count=1 -run TestEvidence ./...
 	@cue vet -c -d '#EvaluationLog' github.com/gemaraproj/gemara@v1.6.0 evidence/evaluation.json
 	@cue vet -c -d '#AuditLog' github.com/gemaraproj/gemara@v1.6.0 reports/audit.json
+
+.PHONY: gate
+gate: verify build
+	@.cache/evaluator gate "$(CASE)"
+
+.PHONY: check-summary
+check-summary: build
+	@bash scripts/check-summary.sh

@@ -9,14 +9,19 @@ import (
 	g "github.com/gemaraproj/go-gemara"
 )
 
+type artifact struct {
+	ID, Version, SHA256 string
+}
+
 type model struct {
+	Inputs   map[string]artifact
 	Catalog  g.ControlCatalog
 	Policy   g.Policy
 	Guidance g.GuidanceCatalog
 	Risk     g.RiskCatalog
 }
 
-func load[T any](name string, dst *T) error {
+func load[T any](name string, dst *T, meta *g.Metadata, inputs map[string]artifact) error {
 	b, err := os.ReadFile("artifacts/" + name + ".yaml")
 	if err != nil {
 		return err
@@ -26,21 +31,22 @@ func load[T any](name string, dst *T) error {
 		return fmt.Errorf("%s: %w", name, err)
 	}
 	*dst = *v
+	inputs[name] = artifact{meta.Id, meta.Version, digest(b)}
 	return nil
 }
 
 func readModel() (model, error) {
-	var m model
-	if err := load("control-catalog", &m.Catalog); err != nil {
+	m := model{Inputs: make(map[string]artifact)}
+	if err := load("control-catalog", &m.Catalog, &m.Catalog.Metadata, m.Inputs); err != nil {
 		return m, err
 	}
-	if err := load("policy", &m.Policy); err != nil {
+	if err := load("policy", &m.Policy, &m.Policy.Metadata, m.Inputs); err != nil {
 		return m, err
 	}
-	if err := load("guidance", &m.Guidance); err != nil {
+	if err := load("guidance", &m.Guidance, &m.Guidance.Metadata, m.Inputs); err != nil {
 		return m, err
 	}
-	if err := load("risk", &m.Risk); err != nil {
+	if err := load("risk", &m.Risk, &m.Risk.Metadata, m.Inputs); err != nil {
 		return m, err
 	}
 	return m, m.check()
@@ -59,39 +65,55 @@ func declared(from, to g.Metadata, title string) bool {
 	return matches == 1
 }
 
-// The exercise deliberately models one control, one plan and one requirement.
+// A new requirement or policy revision needs an explicit evaluator review.
+type binding struct{ control, requirement, plan, method, risk, guideline, text string }
+
+var bindings = []binding{
+	{"GEM-BC-001", "GEM-BC-001-AR01", "PLAN-01", "breaking-check", "R-01", "GL-01", "Every allowlist entry MUST match a detected breaking change."},
+	{"GEM-BC-002", "GEM-BC-002-AR01", "PLAN-02", "approved-pairs", "R-02", "GL-02", "The candidate MUST use only the five approved RACI pairs and have no reported breaking changes."},
+}
+
 func (m model) check() error {
 	c, p, r, h := m.Catalog, m.Policy, m.Risk, m.Guidance
-	for _, meta := range []g.Metadata{c.Metadata, p.Metadata, r.Metadata, h.Metadata} {
-		if meta.GemaraVersion != "1.6.0" {
-			return fmt.Errorf("%s must declare Gemara 1.6.0", meta.Id)
+	for id, meta := range map[string]g.Metadata{"BC-CONTROLS": c.Metadata, "BC-POLICY": p.Metadata, "BC-RISKS": r.Metadata, "BC-GUIDE": h.Metadata} {
+		if meta.Id != id || meta.GemaraVersion != "1.6.0" || meta.Version != "1.1.0" {
+			return fmt.Errorf("unsupported identity or version for %s", id)
 		}
 	}
-	if len(c.Controls) != 1 || c.Controls[0].Id != "GEM-BC-001" || len(c.Controls[0].AssessmentRequirements) != 1 {
-		return fmt.Errorf("expected GEM-BC-001 with one requirement")
+	if len(p.Imports.Catalogs) != 1 || p.Imports.Catalogs[0].ReferenceId != c.Metadata.Id || len(p.Imports.Catalogs[0].Exclusions) != 0 || !declared(p.Metadata, c.Metadata, c.Title) || !declared(p.Metadata, r.Metadata, r.Title) || !declared(c.Metadata, h.Metadata, h.Title) {
+		return fmt.Errorf("invalid imports or references")
 	}
-	a := c.Controls[0].AssessmentRequirements[0]
-	if len(p.Imports.Catalogs) != 1 || p.Imports.Catalogs[0].ReferenceId != c.Metadata.Id || len(p.Imports.Catalogs[0].Exclusions) != 0 || !declared(p.Metadata, c.Metadata, c.Title) {
-		return fmt.Errorf("invalid catalog import")
+	if p.Adherence.NonCompliance != "Hold the release for unused or unapproved exceptions, breaking changes, or inconclusive evidence." {
+		return fmt.Errorf("unsupported non-compliance rule")
 	}
-	plans := p.Adherence.AssessmentPlans
-	if len(plans) != 1 || plans[0].RequirementId != a.Id || a.Id != "GEM-BC-001-AR01" || !slices.Equal(a.Applicability, []string{"stable-schemas"}) || !slices.Equal(p.Scope.In.Technologies, a.Applicability) {
-		return fmt.Errorf("assessment plan or scope mismatch")
+	plans, risks := p.Adherence.AssessmentPlans, p.Risks.Mitigated
+	n := len(bindings)
+	if len(plans) != n || len(c.Controls) != n || len(risks) != n || len(r.Risks) != n || len(h.Guidelines) != n {
+		return fmt.Errorf("expected %d complete control mappings", n)
 	}
-	methods := plans[0].EvaluationMethods
-	if len(methods) != 1 || methods[0].Id != "breaking-check" || methods[0].Type != g.MethodBehavioral || methods[0].Mode != g.ModeAutomated || !methods[0].Required {
-		return fmt.Errorf("expected a required automated breaking-check")
-	}
-	if c.Controls[0].State != g.LifecycleActive || a.State != g.LifecycleActive {
-		return fmt.Errorf("control and requirement must be active")
-	}
-	links := c.Controls[0].Guidelines
-	if len(links) != 1 || len(links[0].Entries) != 1 || links[0].ReferenceId != h.Metadata.Id || len(h.Guidelines) != 1 || links[0].Entries[0].ReferenceId != h.Guidelines[0].Id || !declared(c.Metadata, h.Metadata, h.Title) {
-		return fmt.Errorf("invalid guidance mapping")
-	}
-	risks := p.Risks.Mitigated
-	if len(risks) != 1 || len(r.Risks) != 1 || risks[0].Risk.ReferenceId != r.Metadata.Id || risks[0].Risk.EntryId != r.Risks[0].Id || !declared(p.Metadata, r.Metadata, r.Title) {
-		return fmt.Errorf("invalid risk mapping")
+	for i, b := range bindings {
+		control, plan, risk := c.Controls[i], plans[i], risks[i].Risk
+		if control.Id != b.control || control.State != g.LifecycleActive || len(control.AssessmentRequirements) != 1 {
+			return fmt.Errorf("invalid control %s", b.control)
+		}
+		a := control.AssessmentRequirements[0]
+		if a.Id != b.requirement || a.Text != b.text || a.State != g.LifecycleActive || !slices.Equal(a.Applicability, []string{"stable-schemas"}) || !slices.Equal(p.Scope.In.Technologies, a.Applicability) {
+			return fmt.Errorf("unsupported requirement or scope for %s", b.requirement)
+		}
+		if plan.Id != b.plan || plan.RequirementId != a.Id || len(plan.EvaluationMethods) != 1 {
+			return fmt.Errorf("invalid plan %s", b.plan)
+		}
+		method := plan.EvaluationMethods[0]
+		if method.Id != b.method || method.Type != g.MethodBehavioral || method.Mode != g.ModeAutomated || !method.Required {
+			return fmt.Errorf("unsupported method for %s", b.plan)
+		}
+		links := control.Guidelines
+		if len(links) != 1 || len(links[0].Entries) != 1 || links[0].ReferenceId != h.Metadata.Id || links[0].Entries[0].ReferenceId != b.guideline || h.Guidelines[i].Id != b.guideline {
+			return fmt.Errorf("broken guidance for %s", b.control)
+		}
+		if risk.ReferenceId != r.Metadata.Id || risk.EntryId != b.risk || r.Risks[i].Id != b.risk {
+			return fmt.Errorf("invalid risk mapping for %s", b.control)
+		}
 	}
 	return nil
 }

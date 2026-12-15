@@ -1,0 +1,41 @@
+cue2openapi: 33 cross-field conditional(s) were omitted because the CUE OpenAPI projector cannot translate them; each is described under x-rules on its schema:
+  ./auditlog.cue:32:2
+  ./auditlog.cue:104:2
+  ./capabilitycatalog.cue:20:2
+  ./collections.cue:26:2
+  ./collections.cue:31:2
+  ./collections.cue:36:2
+  ./controlcatalog.cue:20:2
+  ./controlcatalog.cue:96:2
+  ./enforcementlog.cue:20:3
+  ./entities.cue:123:2
+  ./entities.cue:128:2
+  ./entities.cue:133:2
+  ./evaluationlog.cue:20:2
+  ./evaluationlog.cue:43:2
+  ./evaluationlog.cue:78:2
+  ./evaluationlog.cue:74:26
+  ./evidence.cue:181:2
+  ./evidence.cue:191:2
+  ./guidancecatalog.cue:29:2
+  ./guidancecatalog.cue:115:2
+  ./lexicon.cue:22:19
+  ./mappingdocument.cue:29:22
+  ./metadata.cue:63:2
+  ./metadata.cue:68:2
+  ./policy.cue:28:2
+  ./policy.cue:100:2
+  ./policy.cue:105:2
+  ./policy.cue:161:2
+  ./policy.cue:167:2
+  ./principlecatalog.cue:20:2
+  ./riskcatalog.cue:28:2
+  ./threatcatalog.cue:20:2
+  ./vectorcatalog.cue:22:2
+cue2openapi: 1 reference(s) to another field were projected as that field's type, because OpenAPI cannot tie one value to another; each is described under x-rules on its schema:
+  ./evaluationlog.cue:97:33
+Error: unused allowlist entries in ../../evidence/TC-005-before/allowlist.txt:
+  request-property-removed Control
+  request-property-removed ControlCatalog
+  response-required-property-removed Control
+  response-required-property-removed ControlCatalog

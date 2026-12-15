@@ -52,3 +52,15 @@ go test ./cmd/evaluator -run TestSDKContactFormat -v
 **Observed and cause** — Git returned `Could not resolve host: github.com`. Go returned `socket: operation not permitted` during DNS lookup. The sandbox blocked network access.
 
 **Workaround and suggestion** — Approved network access completed both steps. Document first-run access to [GitHub](https://github.com/gemaraproj/gemara) and the Go module proxy. Keep checksum verification enabled.
+
+## F-04 · A passing test looked like approval
+
+The initial report used Passed when the detector rejected an unsafe input as expected. A reviewer reading the native summary could mistake that for approval. Compare TC-001 and TC-005 in [the audit](reports/audit-report.md). Both return 0 from the detector. Only TC-001 uses approved pairs. The report separates test expectations, control outcomes and release recommendations.
+
+## F-05 · A valid log can contain an inconsistent summary
+
+Run `make check-summary` to reproduce [#693](https://github.com/gemaraproj/gemara/issues/693). CUE accepts a temporary copy with a passing summary and failed controls. The SDK check recomputes the aggregate and flags the disagreement. A tutorial could show this pair alongside the schema validation command to explain when to check the summary separately.
+
+## F-06 · Stable IDs can conceal a changed requirement
+
+The earlier verifier continued to pass when a requirement was replaced with a two-reviewer rule under the same ID. Run `go test ./cmd/evaluator -run 'TestReferences/requirement|TestEvidenceRejectsChanges' -v` to exercise the regression checks. The evaluator now matches requirement text to a supported method, and recorded evidence includes the version and digest of each source artifact.

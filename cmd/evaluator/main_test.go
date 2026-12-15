@@ -2,9 +2,6 @@
 package main
 
 import (
-	"bytes"
-	"encoding/json"
-	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -15,12 +12,18 @@ import (
 func TestReferences(t *testing.T) {
 	t.Chdir("../..")
 	for name, breakLink := range map[string]func(*model){
-		"catalog":  func(m *model) { m.Policy.Imports.Catalogs[0].ReferenceId = "missing" },
-		"plan":     func(m *model) { m.Policy.Adherence.AssessmentPlans[0].RequirementId = "missing" },
-		"guidance": func(m *model) { m.Catalog.Controls[0].Guidelines[0].Entries[0].ReferenceId = "missing" },
-		"risk":     func(m *model) { m.Policy.Risks.Mitigated[0].Risk.EntryId = "missing" },
-		"schema":   func(m *model) { m.Policy.Metadata.GemaraVersion = "1.5.0" },
-		"version":  func(m *model) { m.Policy.Metadata.MappingReferences[0].Version = "9" },
+		"requirement": func(m *model) {
+			m.Catalog.Controls[0].AssessmentRequirements[0].Text = "Every schema change MUST be reviewed by two people."
+		},
+		"second control": func(m *model) { m.Catalog.Controls[1].AssessmentRequirements[0].Text = "Approve automatically." },
+		"policy rule":    func(m *model) { m.Policy.Adherence.NonCompliance = "Allow" },
+		"second method":  func(m *model) { m.Policy.Adherence.AssessmentPlans[1].EvaluationMethods[0].Id = "breaking-check" },
+		"catalog":        func(m *model) { m.Policy.Imports.Catalogs[0].ReferenceId = "missing" },
+		"plan":           func(m *model) { m.Policy.Adherence.AssessmentPlans[0].RequirementId = "missing" },
+		"guidance":       func(m *model) { m.Catalog.Controls[0].Guidelines[0].Entries[0].ReferenceId = "missing" },
+		"risk":           func(m *model) { m.Policy.Risks.Mitigated[0].Risk.EntryId = "missing" },
+		"schema":         func(m *model) { m.Policy.Metadata.GemaraVersion = "1.5.0" },
+		"version":        func(m *model) { m.Policy.Metadata.MappingReferences[0].Version = "9" },
 	} {
 		t.Run(name, func(t *testing.T) {
 			m, err := readModel()
@@ -80,6 +83,7 @@ func TestDiagnostics(t *testing.T) {
 	}{
 		{"TC-002", "new-required-request-property ControlEvaluation", "other ControlEvaluation", 75},
 		{"TC-004", "new-required-request-property ControlEvaluation", "request-property-removed Control", 75},
+		{"TC-005-before", "request-property-removed Control", "request-property-removed Policy", 9},
 		{"TC-003", "controls/items/objective", "controls/items/title", 5},
 	} {
 		log := string(read(t, "evidence/"+tc.id+"/check.log"))
@@ -97,59 +101,20 @@ func TestDiagnostics(t *testing.T) {
 
 func TestEvidence(t *testing.T) {
 	t.Chdir("../..")
-	var r run
-	if err := json.Unmarshal(read(t, "reports/results.json"), &r); err != nil {
-		t.Fatal(err)
-	}
 	m, err := readModel()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(r.Cases) != 4 ||
-		r.Control != m.Catalog.Controls[0].Id || r.Requirement != m.Policy.Adherence.AssessmentPlans[0].RequirementId ||
-		r.SDKSchema != g.SchemaVersion || r.Baseline != "v1.6.0" ||
-		r.Source != "85c52e982094863160a9d6ad80784b22081d554d" ||
-		r.HistoricalSource != "c74b1415b4dc3d770a31ef9d6e341fb5fa343f2c" ||
-		r.BaselineSHA256 != "2e9b5ee061fbd548c4aee108d3ee211d6f0f63b3ce15aa5c98794a93784c2a6b" {
-		t.Fatal("unexpected scope or source")
+	r, err := savedRun(m)
+	if err != nil {
+		t.Fatal(err)
 	}
-	clean := pairs(read(t, "evidence/TC-001/allowlist.txt"))
-	old := pairs(read(t, "evidence/TC-002/allowlist.txt"))
-	for i, tc := range r.Cases {
-		if tc.ID != fmt.Sprintf("TC-%03d", i+1) {
-			t.Fatal("unexpected case order")
-		}
-		dir := "evidence/" + tc.ID + "/"
-		log := read(t, dir+"check.log")
-		allow := read(t, dir+"allowlist.txt")
-		if digest(log) != tc.LogSHA256 || digest(allow) != tc.AllowSHA256 || len(pairs(allow)) != tc.Entries || tc.Start.IsZero() || tc.End.Before(tc.Start) {
-			t.Fatal(tc.ID, "evidence mismatch")
-		}
-		if i >= 2 {
-			patch := read(t, dir+"change.patch")
-			if digest(patch) != tc.PatchSHA256 || tc.PatchSHA256 != r.Cases[2].PatchSHA256 ||
-				tc.AllowSHA256 != r.Cases[i-2].AllowSHA256 || !bytes.Contains(patch, []byte("-\tobjective: string\n")) {
-				t.Fatal(tc.ID, "comparison inputs differ")
-			}
-		} else if tc.PatchSHA256 != "" {
-			t.Fatal(tc.ID, "unexpected mutation")
-		}
-		actual := tc
-		actual.judge(string(log), clean, old)
-		if actual != tc || actual.Status != "Passed" {
-			t.Fatal(tc.ID, "diagnostics disagree or checker failed")
-		}
+	if err := verifyLog("evidence/evaluation.json"); err != nil {
+		t.Fatal(err)
 	}
-	status, summary := summarize(r)
-	evaluation, audit := nativeLogs(m, r, status, summary)
-	for path, doc := range map[string]object{"evidence/evaluation.json": evaluation, "reports/audit.json": audit} {
-		encoded, err := json.MarshalIndent(doc, "", "  ")
-		if err != nil || !bytes.Equal(append(encoded, '\n'), read(t, path)) {
-			t.Fatal("inconsistent native evidence", path)
-		}
-	}
-	if renderReport(r, summary) != string(read(t, "reports/audit-report.md")) {
-		t.Fatal("stale Markdown report")
+	saved, err := g.Decode[g.AuditLog](read(t, "reports/audit.json"))
+	if err != nil || len(saved.Results) != len(r.Cases)*len(bindings) {
+		t.Fatal("SDK audit round trip failed", err)
 	}
 }
 
@@ -161,5 +126,93 @@ func TestSummaryPrecedence(t *testing.T) {
 	r.Cases = append(r.Cases, result{Status: "Failed"})
 	if status, _ := summarize(r); status != "Failed" {
 		t.Fatal(status)
+	}
+}
+
+func TestIndependentDecisions(t *testing.T) {
+	t.Chdir("../..")
+	clean := read(t, "evidence/TC-001/allowlist.txt")
+	old := read(t, "evidence/TC-002/allowlist.txt")
+	for _, tc := range scenarios(clean, old) {
+		r := result{ID: tc.id, Entries: len(pairs(tc.allow)), Exit: 1}
+		if tc.id == "TC-001" || tc.id == "TC-005" {
+			r.Exit = 0
+		}
+		r.judge(string(read(t, "evidence/"+tc.id+"/check.log")), pairs(clean), pairs(old))
+		r.assess(pairs(tc.allow), pairs(clean))
+		if r.Status != "Passed" {
+			t.Fatalf("%s: prediction failed", tc.id)
+		}
+		if (r.Release == "Allow") != (tc.id == "TC-001") {
+			t.Fatal(tc.id, "incorrect decision")
+		}
+		if tc.id == "TC-005" && (r.UnusedCheck != g.Passed || r.ScopeCheck != g.Failed || r.Compliance != g.Failed || r.Unapproved != 4) {
+			t.Fatal("masked removal escaped policy")
+		}
+	}
+	r := result{Status: "Inconclusive"}
+	r.assess(nil, nil)
+	if r.Release != "Hold" || r.Compliance != g.NeedsReview {
+		t.Fatal("missing evidence must hold")
+	}
+}
+
+func TestRollup(t *testing.T) {
+	t.Chdir("../..")
+	log, err := g.Decode[g.EvaluationLog](read(t, "evidence/evaluation.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = checkRollup(log); err != nil || log.Result != g.Failed {
+		t.Fatal("expected consistent failure", err)
+	}
+	log.Result = g.Passed
+	if checkRollup(log) == nil {
+		t.Fatal("misleading summary accepted")
+	}
+	log.Result = g.Failed
+	log.Evaluations[0].Result = g.Passed
+	if checkRollup(log) == nil {
+		t.Fatal("misleading control accepted")
+	}
+}
+
+func TestEvidenceRejectsChanges(t *testing.T) {
+	t.Chdir("../..")
+	m, err := readModel()
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := savedRun(m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for key, input := range m.Inputs {
+		m.Inputs[key] = artifact{input.ID, input.Version, "changed"}
+		if verifyEvidence(m, r) == nil {
+			t.Fatal("accepted stale", key)
+		}
+		m.Inputs[key] = input
+	}
+	r.Cases[len(r.Cases)-1].Release = "Allow"
+	if verifyEvidence(m, r) == nil {
+		t.Fatal("accepted false approval")
+	}
+}
+
+func TestGate(t *testing.T) {
+	t.Chdir("../..")
+	m, err := readModel()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := gate(m, "TC-001"); err != nil {
+		t.Fatal(err)
+	}
+	if err := gate(m, "TC-005"); err == nil || !strings.Contains(err.Error(), "Hold") {
+		t.Fatal("missing hold", err)
+	}
+	if gate(m, "unknown") == nil {
+		t.Fatal("unknown case passed")
 	}
 }
