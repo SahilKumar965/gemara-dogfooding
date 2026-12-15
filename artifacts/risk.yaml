@@ -1,0 +1,17 @@
+title: Compatibility risks
+metadata:
+  id: BC-RISKS
+  type: RiskCatalog
+  gemara-version: "1.6.0"
+  version: "1.0.0"
+  description: Proposed qualitative risk assessment for this exercise.
+  author: {id: codex, name: OpenAI Codex, type: Software}
+groups:
+  - {id: consumers, title: Downstream consumers, description: Schema adoption risks., appetite: Low}
+risks:
+  - id: R-01
+    group: consumers
+    title: Undetected contract regression
+    description: A stale exception can match a later removal on the same schema.
+    severity: High
+    impact: Downstream clients relying on required properties may fail.

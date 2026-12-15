@@ -1,0 +1,42 @@
+title: Schema Compatibility Policy
+metadata:
+  id: BC-POLICY
+  type: Policy
+  gemara-version: "1.6.0"
+  version: "1.0.0"
+  description: Proposed policy for this exercise. Review and remove obsolete exceptions.
+  author: {id: codex, name: OpenAI Codex, type: Software}
+  mapping-references:
+    - {id: BC-CONTROLS, title: Schema compatibility controls, version: "1.0.0"}
+    - {id: BC-RISKS, title: Compatibility risks, version: "1.0.0"}
+stakeholders:
+  parties:
+    - id: SahilKumar965
+      name: Sahil Kumar
+      type: Human
+      contact: {name: Sahil Kumar, affiliation: Independent contributor}
+  roles:
+    - {id: reviewer, title: Exercise reviewer}
+  assignments:
+    - {role-id: reviewer, party-ids: [SahilKumar965]}
+contacts:
+  responsible: [reviewer]
+  accountable: [reviewer]
+scope:
+  in:
+    technologies: [stable-schemas]
+imports:
+  catalogs: [{reference-id: BC-CONTROLS}]
+risks:
+  mitigated:
+    - id: M-01
+      risk: {reference-id: BC-RISKS, entry-id: R-01}
+adherence:
+  assessment-plans:
+    - id: PLAN-01
+      requirement-id: GEM-BC-001-AR01
+      frequency: On schema or baseline changes
+      evaluation-methods:
+        - {id: breaking-check, type: Behavioral, mode: Automated, required: true}
+      evidence-requirements: Capture baseline digest, revision, allowlist, output and exit status.
+  non-compliance: Block the change until obsolete exceptions are reviewed and removed.

@@ -1,0 +1,59 @@
+{
+  "Source": "85c52e982094863160a9d6ad80784b22081d554d",
+  "HistoricalSource": "c74b1415b4dc3d770a31ef9d6e341fb5fa343f2c",
+  "Baseline": "v1.6.0",
+  "BaselineSHA256": "2e9b5ee061fbd548c4aee108d3ee211d6f0f63b3ce15aa5c98794a93784c2a6b",
+  "Control": "GEM-BC-001",
+  "Requirement": "GEM-BC-001-AR01",
+  "SDKSchema": "v1.5.0",
+  "Cases": [
+    {
+      "ID": "TC-001",
+      "Expected": "exit 0 with five exceptions",
+      "Actual": "exit 0, 0 unused, 0 breaks",
+      "Status": "Passed",
+      "Advice": "Recheck retained entries when the baseline changes.",
+      "Start": "2026-12-15T16:46:55.598331857Z",
+      "End": "2026-12-15T16:46:55.88968839Z",
+      "Exit": 0,
+      "Entries": 5,
+      "Unused": 0,
+      "Breaks": 0,
+      "Command": "../checker breaking-check --schema . --base ../openapi.yaml --allow ../../evidence/TC-001/allowlist.txt",
+      "AllowSHA256": "d64271c2b71dc348aac4aa73b2872568409b13cf5fe101cb2f0224dd69b3d433",
+      "LogSHA256": "ee46814981e683ac8c5b7286cf8b63df13f9a6a4746b8802b2cdf910f014a670"
+    },
+    {
+      "ID": "TC-002",
+      "Expected": "exit 1 with 70 unused pairs",
+      "Actual": "exit 1, 70 unused, 0 breaks",
+      "Status": "Passed",
+      "Advice": "Review and remove the unused pairs as in PR #731.",
+      "Start": "2026-12-15T16:46:55.890218007Z",
+      "End": "2026-12-15T16:46:56.176276779Z",
+      "Exit": 1,
+      "Entries": 75,
+      "Unused": 70,
+      "Breaks": 0,
+      "Command": "../checker breaking-check --schema . --base ../openapi.yaml --allow ../../evidence/TC-002/allowlist.txt",
+      "AllowSHA256": "3e90a5d5c91cbeb9426d9ae635c9d3372940e2e4cc01f2e8a78029a5e97d6c2b",
+      "LogSHA256": "fe224718427fcbf7e418985d49b617aaa7049628b94b0231ab27a5a8091494d0"
+    },
+    {
+      "ID": "TC-003",
+      "Expected": "exit 1 with four objective removals",
+      "Actual": "exit 1, 0 unused, 4 breaks",
+      "Status": "Passed",
+      "Advice": "Restore Control.objective before merging the simulated change.",
+      "Start": "2026-12-15T16:46:56.17697115Z",
+      "End": "2026-12-15T16:46:56.423946016Z",
+      "Exit": 1,
+      "Entries": 5,
+      "Unused": 0,
+      "Breaks": 4,
+      "Command": "../checker breaking-check --schema . --base ../openapi.yaml --allow ../../evidence/TC-003/allowlist.txt",
+      "AllowSHA256": "d64271c2b71dc348aac4aa73b2872568409b13cf5fe101cb2f0224dd69b3d433",
+      "LogSHA256": "6c6c9f5d3986e85e36e93b1305088295f40957ed38a8855be304c64e03705e8b"
+    }
+  ]
+}

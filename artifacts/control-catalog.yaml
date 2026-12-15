@@ -1,0 +1,29 @@
+title: Schema compatibility controls
+metadata:
+  id: BC-CONTROLS
+  type: ControlCatalog
+  gemara-version: "1.6.0"
+  version: "1.0.0"
+  description: Proposed controls for the independent compatibility exercise.
+  author: {id: codex, name: OpenAI Codex, type: Software}
+  mapping-references:
+    - {id: BC-GUIDE, title: Stable schema guidance, version: "1.0.0"}
+  applicability-groups:
+    - {id: stable-schemas, title: Stable schemas, description: Released stable Gemara contracts.}
+groups:
+  - {id: schema-compatibility, title: Schema compatibility, description: Manage OpenAPI exceptions.}
+controls:
+  - id: GEM-BC-001
+    title: Detect unused compatibility exceptions
+    objective: Prevent stale exceptions from hiding future changes.
+    group: schema-compatibility
+    state: Active
+    guidelines:
+      - reference-id: BC-GUIDE
+        entries: [{reference-id: GL-01}]
+    assessment-requirements:
+      - id: GEM-BC-001-AR01
+        text: Every allowlist entry MUST match a detected breaking change.
+        applicability: [stable-schemas]
+        state: Active
+        recommendation: Review and remove obsolete exceptions before merging.

@@ -1,0 +1,17 @@
+title: Stable schema guidance
+metadata:
+  id: BC-GUIDE
+  type: GuidanceCatalog
+  gemara-version: "1.6.0"
+  version: "1.0.0"
+  description: Proposed guidance for the independent compatibility exercise.
+  author: {id: codex, name: OpenAI Codex, type: Software}
+type: Standard
+groups:
+  - {id: evolution, title: Schema evolution, description: Preserve downstream contracts.}
+guidelines:
+  - id: GL-01
+    group: evolution
+    title: Review exceptions on baseline changes
+    objective: Maintain backward compatibility of stable Gemara schemas.
+    state: Active
