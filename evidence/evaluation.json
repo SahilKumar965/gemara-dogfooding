@@ -53,13 +53,13 @@
             "../checker breaking-check --schema . --base ../openapi.yaml --allow ../../evidence/TC-001/allowlist.txt"
           ],
           "steps-executed": 1,
-          "start": "2026-12-15T19:50:28.514896435Z",
-          "end": "2026-12-15T19:50:28.746616556Z",
+          "start": "2026-12-16T10:44:31.364489594Z",
+          "end": "2026-12-16T10:44:31.587155426Z",
           "evidence": [
             {
               "id": "EV-TC-001-GEM-BC-001",
               "type": "CommandResult",
-              "collected-at": "2026-12-15T19:50:28.746616556Z",
+              "collected-at": "2026-12-16T10:44:31.587155426Z",
               "payload": {
                 "case": "TC-001",
                 "test": "Passed",
@@ -76,22 +76,22 @@
                   "control-catalog": {
                     "id": "BC-CONTROLS",
                     "version": "1.1.0",
-                    "sha256": "50d39ff52a324c3d56bbdbe255af97d40fca2c585c7905636fb585ce48f682fc"
+                    "sha256": "81366c31f42e14d989bcbc6e33210a998fd7241ae17ec62b75defe5fb0549282"
                   },
                   "guidance": {
                     "id": "BC-GUIDE",
                     "version": "1.1.0",
-                    "sha256": "7d14d620443e5f7cbc6fea15e1bf456139ac316ebc291192b2daffeeea819def"
+                    "sha256": "09693a3c7f50067ed9b50ccf6383f6343d94318cfe15530d15a1bb66a5fb2ab5"
                   },
                   "policy": {
                     "id": "BC-POLICY",
                     "version": "1.1.0",
-                    "sha256": "e223d050b126afeab78d4fcbfa5a163ddfa4e278132c5b800f5a5796a5dc6cff"
+                    "sha256": "b9ab114be326eb6e98c995ae65438ebf3f9f4645d6040be02ba83cee6f9d477d"
                   },
                   "risk": {
                     "id": "BC-RISKS",
                     "version": "1.1.0",
-                    "sha256": "eaa6ad97b8bad1fb313173eac03467e978dcfea282eb8e9d372a6b004ca943a1"
+                    "sha256": "6c6b914a09beeb2b94ffd240a63eb6318969e3bc71070591ce90f6444f9f94ed"
                   }
                 }
               },
@@ -118,13 +118,13 @@
             "../checker breaking-check --schema . --base ../openapi.yaml --allow ../../evidence/TC-002/allowlist.txt"
           ],
           "steps-executed": 1,
-          "start": "2026-12-15T19:50:28.747195065Z",
-          "end": "2026-12-15T19:50:29.003716231Z",
+          "start": "2026-12-16T10:44:31.587615338Z",
+          "end": "2026-12-16T10:44:31.787208619Z",
           "evidence": [
             {
               "id": "EV-TC-002-GEM-BC-001",
               "type": "CommandResult",
-              "collected-at": "2026-12-15T19:50:29.003716231Z",
+              "collected-at": "2026-12-16T10:44:31.787208619Z",
               "payload": {
                 "case": "TC-002",
                 "test": "Passed",
@@ -141,22 +141,22 @@
                   "control-catalog": {
                     "id": "BC-CONTROLS",
                     "version": "1.1.0",
-                    "sha256": "50d39ff52a324c3d56bbdbe255af97d40fca2c585c7905636fb585ce48f682fc"
+                    "sha256": "81366c31f42e14d989bcbc6e33210a998fd7241ae17ec62b75defe5fb0549282"
                   },
                   "guidance": {
                     "id": "BC-GUIDE",
                     "version": "1.1.0",
-                    "sha256": "7d14d620443e5f7cbc6fea15e1bf456139ac316ebc291192b2daffeeea819def"
+                    "sha256": "09693a3c7f50067ed9b50ccf6383f6343d94318cfe15530d15a1bb66a5fb2ab5"
                   },
                   "policy": {
                     "id": "BC-POLICY",
                     "version": "1.1.0",
-                    "sha256": "e223d050b126afeab78d4fcbfa5a163ddfa4e278132c5b800f5a5796a5dc6cff"
+                    "sha256": "b9ab114be326eb6e98c995ae65438ebf3f9f4645d6040be02ba83cee6f9d477d"
                   },
                   "risk": {
                     "id": "BC-RISKS",
                     "version": "1.1.0",
-                    "sha256": "eaa6ad97b8bad1fb313173eac03467e978dcfea282eb8e9d372a6b004ca943a1"
+                    "sha256": "6c6b914a09beeb2b94ffd240a63eb6318969e3bc71070591ce90f6444f9f94ed"
                   }
                 }
               },
@@ -183,13 +183,13 @@
             "../checker breaking-check --schema . --base ../openapi.yaml --allow ../../evidence/TC-003/allowlist.txt"
           ],
           "steps-executed": 1,
-          "start": "2026-12-15T19:50:29.004214519Z",
-          "end": "2026-12-15T19:50:29.265063383Z",
+          "start": "2026-12-16T10:44:31.787571974Z",
+          "end": "2026-12-16T10:44:31.991634858Z",
           "evidence": [
             {
               "id": "EV-TC-003-GEM-BC-001",
               "type": "CommandResult",
-              "collected-at": "2026-12-15T19:50:29.265063383Z",
+              "collected-at": "2026-12-16T10:44:31.991634858Z",
               "payload": {
                 "case": "TC-003",
                 "test": "Passed",
@@ -207,22 +207,22 @@
                   "control-catalog": {
                     "id": "BC-CONTROLS",
                     "version": "1.1.0",
-                    "sha256": "50d39ff52a324c3d56bbdbe255af97d40fca2c585c7905636fb585ce48f682fc"
+                    "sha256": "81366c31f42e14d989bcbc6e33210a998fd7241ae17ec62b75defe5fb0549282"
                   },
                   "guidance": {
                     "id": "BC-GUIDE",
                     "version": "1.1.0",
-                    "sha256": "7d14d620443e5f7cbc6fea15e1bf456139ac316ebc291192b2daffeeea819def"
+                    "sha256": "09693a3c7f50067ed9b50ccf6383f6343d94318cfe15530d15a1bb66a5fb2ab5"
                   },
                   "policy": {
                     "id": "BC-POLICY",
                     "version": "1.1.0",
-                    "sha256": "e223d050b126afeab78d4fcbfa5a163ddfa4e278132c5b800f5a5796a5dc6cff"
+                    "sha256": "b9ab114be326eb6e98c995ae65438ebf3f9f4645d6040be02ba83cee6f9d477d"
                   },
                   "risk": {
                     "id": "BC-RISKS",
                     "version": "1.1.0",
-                    "sha256": "eaa6ad97b8bad1fb313173eac03467e978dcfea282eb8e9d372a6b004ca943a1"
+                    "sha256": "6c6b914a09beeb2b94ffd240a63eb6318969e3bc71070591ce90f6444f9f94ed"
                   }
                 }
               },
@@ -249,13 +249,13 @@
             "../checker breaking-check --schema . --base ../openapi.yaml --allow ../../evidence/TC-004/allowlist.txt"
           ],
           "steps-executed": 1,
-          "start": "2026-12-15T19:50:29.265454972Z",
-          "end": "2026-12-15T19:50:29.525238834Z",
+          "start": "2026-12-16T10:44:31.992114049Z",
+          "end": "2026-12-16T10:44:32.213339285Z",
           "evidence": [
             {
               "id": "EV-TC-004-GEM-BC-001",
               "type": "CommandResult",
-              "collected-at": "2026-12-15T19:50:29.525238834Z",
+              "collected-at": "2026-12-16T10:44:32.213339285Z",
               "payload": {
                 "case": "TC-004",
                 "test": "Passed",
@@ -273,22 +273,22 @@
                   "control-catalog": {
                     "id": "BC-CONTROLS",
                     "version": "1.1.0",
-                    "sha256": "50d39ff52a324c3d56bbdbe255af97d40fca2c585c7905636fb585ce48f682fc"
+                    "sha256": "81366c31f42e14d989bcbc6e33210a998fd7241ae17ec62b75defe5fb0549282"
                   },
                   "guidance": {
                     "id": "BC-GUIDE",
                     "version": "1.1.0",
-                    "sha256": "7d14d620443e5f7cbc6fea15e1bf456139ac316ebc291192b2daffeeea819def"
+                    "sha256": "09693a3c7f50067ed9b50ccf6383f6343d94318cfe15530d15a1bb66a5fb2ab5"
                   },
                   "policy": {
                     "id": "BC-POLICY",
                     "version": "1.1.0",
-                    "sha256": "e223d050b126afeab78d4fcbfa5a163ddfa4e278132c5b800f5a5796a5dc6cff"
+                    "sha256": "b9ab114be326eb6e98c995ae65438ebf3f9f4645d6040be02ba83cee6f9d477d"
                   },
                   "risk": {
                     "id": "BC-RISKS",
                     "version": "1.1.0",
-                    "sha256": "eaa6ad97b8bad1fb313173eac03467e978dcfea282eb8e9d372a6b004ca943a1"
+                    "sha256": "6c6b914a09beeb2b94ffd240a63eb6318969e3bc71070591ce90f6444f9f94ed"
                   }
                 }
               },
@@ -315,13 +315,13 @@
             "../checker breaking-check --schema . --base ../openapi.yaml --allow ../../evidence/TC-005-before/allowlist.txt"
           ],
           "steps-executed": 1,
-          "start": "2026-12-15T19:50:29.525742112Z",
-          "end": "2026-12-15T19:50:29.806122608Z",
+          "start": "2026-12-16T10:44:32.213899423Z",
+          "end": "2026-12-16T10:44:32.480693994Z",
           "evidence": [
             {
               "id": "EV-TC-005-before-GEM-BC-001",
               "type": "CommandResult",
-              "collected-at": "2026-12-15T19:50:29.806122608Z",
+              "collected-at": "2026-12-16T10:44:32.480693994Z",
               "payload": {
                 "case": "TC-005-before",
                 "test": "Passed",
@@ -338,22 +338,22 @@
                   "control-catalog": {
                     "id": "BC-CONTROLS",
                     "version": "1.1.0",
-                    "sha256": "50d39ff52a324c3d56bbdbe255af97d40fca2c585c7905636fb585ce48f682fc"
+                    "sha256": "81366c31f42e14d989bcbc6e33210a998fd7241ae17ec62b75defe5fb0549282"
                   },
                   "guidance": {
                     "id": "BC-GUIDE",
                     "version": "1.1.0",
-                    "sha256": "7d14d620443e5f7cbc6fea15e1bf456139ac316ebc291192b2daffeeea819def"
+                    "sha256": "09693a3c7f50067ed9b50ccf6383f6343d94318cfe15530d15a1bb66a5fb2ab5"
                   },
                   "policy": {
                     "id": "BC-POLICY",
                     "version": "1.1.0",
-                    "sha256": "e223d050b126afeab78d4fcbfa5a163ddfa4e278132c5b800f5a5796a5dc6cff"
+                    "sha256": "b9ab114be326eb6e98c995ae65438ebf3f9f4645d6040be02ba83cee6f9d477d"
                   },
                   "risk": {
                     "id": "BC-RISKS",
                     "version": "1.1.0",
-                    "sha256": "eaa6ad97b8bad1fb313173eac03467e978dcfea282eb8e9d372a6b004ca943a1"
+                    "sha256": "6c6b914a09beeb2b94ffd240a63eb6318969e3bc71070591ce90f6444f9f94ed"
                   }
                 }
               },
@@ -380,13 +380,13 @@
             "../checker breaking-check --schema . --base ../openapi.yaml --allow ../../evidence/TC-005/allowlist.txt"
           ],
           "steps-executed": 1,
-          "start": "2026-12-15T19:50:29.806543306Z",
-          "end": "2026-12-15T19:50:30.072464235Z",
+          "start": "2026-12-16T10:44:32.481398256Z",
+          "end": "2026-12-16T10:44:32.701829902Z",
           "evidence": [
             {
               "id": "EV-TC-005-GEM-BC-001",
               "type": "CommandResult",
-              "collected-at": "2026-12-15T19:50:30.072464235Z",
+              "collected-at": "2026-12-16T10:44:32.701829902Z",
               "payload": {
                 "case": "TC-005",
                 "test": "Passed",
@@ -404,22 +404,22 @@
                   "control-catalog": {
                     "id": "BC-CONTROLS",
                     "version": "1.1.0",
-                    "sha256": "50d39ff52a324c3d56bbdbe255af97d40fca2c585c7905636fb585ce48f682fc"
+                    "sha256": "81366c31f42e14d989bcbc6e33210a998fd7241ae17ec62b75defe5fb0549282"
                   },
                   "guidance": {
                     "id": "BC-GUIDE",
                     "version": "1.1.0",
-                    "sha256": "7d14d620443e5f7cbc6fea15e1bf456139ac316ebc291192b2daffeeea819def"
+                    "sha256": "09693a3c7f50067ed9b50ccf6383f6343d94318cfe15530d15a1bb66a5fb2ab5"
                   },
                   "policy": {
                     "id": "BC-POLICY",
                     "version": "1.1.0",
-                    "sha256": "e223d050b126afeab78d4fcbfa5a163ddfa4e278132c5b800f5a5796a5dc6cff"
+                    "sha256": "b9ab114be326eb6e98c995ae65438ebf3f9f4645d6040be02ba83cee6f9d477d"
                   },
                   "risk": {
                     "id": "BC-RISKS",
                     "version": "1.1.0",
-                    "sha256": "eaa6ad97b8bad1fb313173eac03467e978dcfea282eb8e9d372a6b004ca943a1"
+                    "sha256": "6c6b914a09beeb2b94ffd240a63eb6318969e3bc71070591ce90f6444f9f94ed"
                   }
                 }
               },
@@ -457,13 +457,13 @@
             "Compare submitted pairs with pinned RACI exceptions and check removal diagnostics"
           ],
           "steps-executed": 1,
-          "start": "2026-12-15T19:50:28.514896435Z",
-          "end": "2026-12-15T19:50:28.746616556Z",
+          "start": "2026-12-16T10:44:31.364489594Z",
+          "end": "2026-12-16T10:44:31.587155426Z",
           "evidence": [
             {
               "id": "EV-TC-001-GEM-BC-002",
               "type": "CommandResult",
-              "collected-at": "2026-12-15T19:50:28.746616556Z",
+              "collected-at": "2026-12-16T10:44:31.587155426Z",
               "payload": {
                 "case": "TC-001",
                 "test": "Passed",
@@ -480,22 +480,22 @@
                   "control-catalog": {
                     "id": "BC-CONTROLS",
                     "version": "1.1.0",
-                    "sha256": "50d39ff52a324c3d56bbdbe255af97d40fca2c585c7905636fb585ce48f682fc"
+                    "sha256": "81366c31f42e14d989bcbc6e33210a998fd7241ae17ec62b75defe5fb0549282"
                   },
                   "guidance": {
                     "id": "BC-GUIDE",
                     "version": "1.1.0",
-                    "sha256": "7d14d620443e5f7cbc6fea15e1bf456139ac316ebc291192b2daffeeea819def"
+                    "sha256": "09693a3c7f50067ed9b50ccf6383f6343d94318cfe15530d15a1bb66a5fb2ab5"
                   },
                   "policy": {
                     "id": "BC-POLICY",
                     "version": "1.1.0",
-                    "sha256": "e223d050b126afeab78d4fcbfa5a163ddfa4e278132c5b800f5a5796a5dc6cff"
+                    "sha256": "b9ab114be326eb6e98c995ae65438ebf3f9f4645d6040be02ba83cee6f9d477d"
                   },
                   "risk": {
                     "id": "BC-RISKS",
                     "version": "1.1.0",
-                    "sha256": "eaa6ad97b8bad1fb313173eac03467e978dcfea282eb8e9d372a6b004ca943a1"
+                    "sha256": "6c6b914a09beeb2b94ffd240a63eb6318969e3bc71070591ce90f6444f9f94ed"
                   }
                 }
               },
@@ -522,13 +522,13 @@
             "Compare submitted pairs with pinned RACI exceptions and check removal diagnostics"
           ],
           "steps-executed": 1,
-          "start": "2026-12-15T19:50:28.747195065Z",
-          "end": "2026-12-15T19:50:29.003716231Z",
+          "start": "2026-12-16T10:44:31.587615338Z",
+          "end": "2026-12-16T10:44:31.787208619Z",
           "evidence": [
             {
               "id": "EV-TC-002-GEM-BC-002",
               "type": "CommandResult",
-              "collected-at": "2026-12-15T19:50:29.003716231Z",
+              "collected-at": "2026-12-16T10:44:31.787208619Z",
               "payload": {
                 "case": "TC-002",
                 "test": "Passed",
@@ -545,22 +545,22 @@
                   "control-catalog": {
                     "id": "BC-CONTROLS",
                     "version": "1.1.0",
-                    "sha256": "50d39ff52a324c3d56bbdbe255af97d40fca2c585c7905636fb585ce48f682fc"
+                    "sha256": "81366c31f42e14d989bcbc6e33210a998fd7241ae17ec62b75defe5fb0549282"
                   },
                   "guidance": {
                     "id": "BC-GUIDE",
                     "version": "1.1.0",
-                    "sha256": "7d14d620443e5f7cbc6fea15e1bf456139ac316ebc291192b2daffeeea819def"
+                    "sha256": "09693a3c7f50067ed9b50ccf6383f6343d94318cfe15530d15a1bb66a5fb2ab5"
                   },
                   "policy": {
                     "id": "BC-POLICY",
                     "version": "1.1.0",
-                    "sha256": "e223d050b126afeab78d4fcbfa5a163ddfa4e278132c5b800f5a5796a5dc6cff"
+                    "sha256": "b9ab114be326eb6e98c995ae65438ebf3f9f4645d6040be02ba83cee6f9d477d"
                   },
                   "risk": {
                     "id": "BC-RISKS",
                     "version": "1.1.0",
-                    "sha256": "eaa6ad97b8bad1fb313173eac03467e978dcfea282eb8e9d372a6b004ca943a1"
+                    "sha256": "6c6b914a09beeb2b94ffd240a63eb6318969e3bc71070591ce90f6444f9f94ed"
                   }
                 }
               },
@@ -587,13 +587,13 @@
             "Compare submitted pairs with pinned RACI exceptions and check removal diagnostics"
           ],
           "steps-executed": 1,
-          "start": "2026-12-15T19:50:29.004214519Z",
-          "end": "2026-12-15T19:50:29.265063383Z",
+          "start": "2026-12-16T10:44:31.787571974Z",
+          "end": "2026-12-16T10:44:31.991634858Z",
           "evidence": [
             {
               "id": "EV-TC-003-GEM-BC-002",
               "type": "CommandResult",
-              "collected-at": "2026-12-15T19:50:29.265063383Z",
+              "collected-at": "2026-12-16T10:44:31.991634858Z",
               "payload": {
                 "case": "TC-003",
                 "test": "Passed",
@@ -611,22 +611,22 @@
                   "control-catalog": {
                     "id": "BC-CONTROLS",
                     "version": "1.1.0",
-                    "sha256": "50d39ff52a324c3d56bbdbe255af97d40fca2c585c7905636fb585ce48f682fc"
+                    "sha256": "81366c31f42e14d989bcbc6e33210a998fd7241ae17ec62b75defe5fb0549282"
                   },
                   "guidance": {
                     "id": "BC-GUIDE",
                     "version": "1.1.0",
-                    "sha256": "7d14d620443e5f7cbc6fea15e1bf456139ac316ebc291192b2daffeeea819def"
+                    "sha256": "09693a3c7f50067ed9b50ccf6383f6343d94318cfe15530d15a1bb66a5fb2ab5"
                   },
                   "policy": {
                     "id": "BC-POLICY",
                     "version": "1.1.0",
-                    "sha256": "e223d050b126afeab78d4fcbfa5a163ddfa4e278132c5b800f5a5796a5dc6cff"
+                    "sha256": "b9ab114be326eb6e98c995ae65438ebf3f9f4645d6040be02ba83cee6f9d477d"
                   },
                   "risk": {
                     "id": "BC-RISKS",
                     "version": "1.1.0",
-                    "sha256": "eaa6ad97b8bad1fb313173eac03467e978dcfea282eb8e9d372a6b004ca943a1"
+                    "sha256": "6c6b914a09beeb2b94ffd240a63eb6318969e3bc71070591ce90f6444f9f94ed"
                   }
                 }
               },
@@ -653,13 +653,13 @@
             "Compare submitted pairs with pinned RACI exceptions and check removal diagnostics"
           ],
           "steps-executed": 1,
-          "start": "2026-12-15T19:50:29.265454972Z",
-          "end": "2026-12-15T19:50:29.525238834Z",
+          "start": "2026-12-16T10:44:31.992114049Z",
+          "end": "2026-12-16T10:44:32.213339285Z",
           "evidence": [
             {
               "id": "EV-TC-004-GEM-BC-002",
               "type": "CommandResult",
-              "collected-at": "2026-12-15T19:50:29.525238834Z",
+              "collected-at": "2026-12-16T10:44:32.213339285Z",
               "payload": {
                 "case": "TC-004",
                 "test": "Passed",
@@ -677,22 +677,22 @@
                   "control-catalog": {
                     "id": "BC-CONTROLS",
                     "version": "1.1.0",
-                    "sha256": "50d39ff52a324c3d56bbdbe255af97d40fca2c585c7905636fb585ce48f682fc"
+                    "sha256": "81366c31f42e14d989bcbc6e33210a998fd7241ae17ec62b75defe5fb0549282"
                   },
                   "guidance": {
                     "id": "BC-GUIDE",
                     "version": "1.1.0",
-                    "sha256": "7d14d620443e5f7cbc6fea15e1bf456139ac316ebc291192b2daffeeea819def"
+                    "sha256": "09693a3c7f50067ed9b50ccf6383f6343d94318cfe15530d15a1bb66a5fb2ab5"
                   },
                   "policy": {
                     "id": "BC-POLICY",
                     "version": "1.1.0",
-                    "sha256": "e223d050b126afeab78d4fcbfa5a163ddfa4e278132c5b800f5a5796a5dc6cff"
+                    "sha256": "b9ab114be326eb6e98c995ae65438ebf3f9f4645d6040be02ba83cee6f9d477d"
                   },
                   "risk": {
                     "id": "BC-RISKS",
                     "version": "1.1.0",
-                    "sha256": "eaa6ad97b8bad1fb313173eac03467e978dcfea282eb8e9d372a6b004ca943a1"
+                    "sha256": "6c6b914a09beeb2b94ffd240a63eb6318969e3bc71070591ce90f6444f9f94ed"
                   }
                 }
               },
@@ -719,13 +719,13 @@
             "Compare submitted pairs with pinned RACI exceptions and check removal diagnostics"
           ],
           "steps-executed": 1,
-          "start": "2026-12-15T19:50:29.525742112Z",
-          "end": "2026-12-15T19:50:29.806122608Z",
+          "start": "2026-12-16T10:44:32.213899423Z",
+          "end": "2026-12-16T10:44:32.480693994Z",
           "evidence": [
             {
               "id": "EV-TC-005-before-GEM-BC-002",
               "type": "CommandResult",
-              "collected-at": "2026-12-15T19:50:29.806122608Z",
+              "collected-at": "2026-12-16T10:44:32.480693994Z",
               "payload": {
                 "case": "TC-005-before",
                 "test": "Passed",
@@ -742,22 +742,22 @@
                   "control-catalog": {
                     "id": "BC-CONTROLS",
                     "version": "1.1.0",
-                    "sha256": "50d39ff52a324c3d56bbdbe255af97d40fca2c585c7905636fb585ce48f682fc"
+                    "sha256": "81366c31f42e14d989bcbc6e33210a998fd7241ae17ec62b75defe5fb0549282"
                   },
                   "guidance": {
                     "id": "BC-GUIDE",
                     "version": "1.1.0",
-                    "sha256": "7d14d620443e5f7cbc6fea15e1bf456139ac316ebc291192b2daffeeea819def"
+                    "sha256": "09693a3c7f50067ed9b50ccf6383f6343d94318cfe15530d15a1bb66a5fb2ab5"
                   },
                   "policy": {
                     "id": "BC-POLICY",
                     "version": "1.1.0",
-                    "sha256": "e223d050b126afeab78d4fcbfa5a163ddfa4e278132c5b800f5a5796a5dc6cff"
+                    "sha256": "b9ab114be326eb6e98c995ae65438ebf3f9f4645d6040be02ba83cee6f9d477d"
                   },
                   "risk": {
                     "id": "BC-RISKS",
                     "version": "1.1.0",
-                    "sha256": "eaa6ad97b8bad1fb313173eac03467e978dcfea282eb8e9d372a6b004ca943a1"
+                    "sha256": "6c6b914a09beeb2b94ffd240a63eb6318969e3bc71070591ce90f6444f9f94ed"
                   }
                 }
               },
@@ -784,13 +784,13 @@
             "Compare submitted pairs with pinned RACI exceptions and check removal diagnostics"
           ],
           "steps-executed": 1,
-          "start": "2026-12-15T19:50:29.806543306Z",
-          "end": "2026-12-15T19:50:30.072464235Z",
+          "start": "2026-12-16T10:44:32.481398256Z",
+          "end": "2026-12-16T10:44:32.701829902Z",
           "evidence": [
             {
               "id": "EV-TC-005-GEM-BC-002",
               "type": "CommandResult",
-              "collected-at": "2026-12-15T19:50:30.072464235Z",
+              "collected-at": "2026-12-16T10:44:32.701829902Z",
               "payload": {
                 "case": "TC-005",
                 "test": "Passed",
@@ -808,22 +808,22 @@
                   "control-catalog": {
                     "id": "BC-CONTROLS",
                     "version": "1.1.0",
-                    "sha256": "50d39ff52a324c3d56bbdbe255af97d40fca2c585c7905636fb585ce48f682fc"
+                    "sha256": "81366c31f42e14d989bcbc6e33210a998fd7241ae17ec62b75defe5fb0549282"
                   },
                   "guidance": {
                     "id": "BC-GUIDE",
                     "version": "1.1.0",
-                    "sha256": "7d14d620443e5f7cbc6fea15e1bf456139ac316ebc291192b2daffeeea819def"
+                    "sha256": "09693a3c7f50067ed9b50ccf6383f6343d94318cfe15530d15a1bb66a5fb2ab5"
                   },
                   "policy": {
                     "id": "BC-POLICY",
                     "version": "1.1.0",
-                    "sha256": "e223d050b126afeab78d4fcbfa5a163ddfa4e278132c5b800f5a5796a5dc6cff"
+                    "sha256": "b9ab114be326eb6e98c995ae65438ebf3f9f4645d6040be02ba83cee6f9d477d"
                   },
                   "risk": {
                     "id": "BC-RISKS",
                     "version": "1.1.0",
-                    "sha256": "eaa6ad97b8bad1fb313173eac03467e978dcfea282eb8e9d372a6b004ca943a1"
+                    "sha256": "6c6b914a09beeb2b94ffd240a63eb6318969e3bc71070591ce90f6444f9f94ed"
                   }
                 }
               },

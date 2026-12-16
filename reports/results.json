@@ -8,22 +8,22 @@
     "control-catalog": {
       "ID": "BC-CONTROLS",
       "Version": "1.1.0",
-      "SHA256": "50d39ff52a324c3d56bbdbe255af97d40fca2c585c7905636fb585ce48f682fc"
+      "SHA256": "81366c31f42e14d989bcbc6e33210a998fd7241ae17ec62b75defe5fb0549282"
     },
     "guidance": {
       "ID": "BC-GUIDE",
       "Version": "1.1.0",
-      "SHA256": "7d14d620443e5f7cbc6fea15e1bf456139ac316ebc291192b2daffeeea819def"
+      "SHA256": "09693a3c7f50067ed9b50ccf6383f6343d94318cfe15530d15a1bb66a5fb2ab5"
     },
     "policy": {
       "ID": "BC-POLICY",
       "Version": "1.1.0",
-      "SHA256": "e223d050b126afeab78d4fcbfa5a163ddfa4e278132c5b800f5a5796a5dc6cff"
+      "SHA256": "b9ab114be326eb6e98c995ae65438ebf3f9f4645d6040be02ba83cee6f9d477d"
     },
     "risk": {
       "ID": "BC-RISKS",
       "Version": "1.1.0",
-      "SHA256": "eaa6ad97b8bad1fb313173eac03467e978dcfea282eb8e9d372a6b004ca943a1"
+      "SHA256": "6c6b914a09beeb2b94ffd240a63eb6318969e3bc71070591ce90f6444f9f94ed"
     }
   },
   "Cases": [
@@ -38,8 +38,8 @@
       "Compliance": "Passed",
       "Release": "Allow",
       "Unapproved": 0,
-      "Start": "2026-12-15T19:50:28.514896435Z",
-      "End": "2026-12-15T19:50:28.746616556Z",
+      "Start": "2026-12-16T10:44:31.364489594Z",
+      "End": "2026-12-16T10:44:31.587155426Z",
       "Exit": 0,
       "Entries": 5,
       "Unused": 0,
@@ -60,8 +60,8 @@
       "Compliance": "Failed",
       "Release": "Hold",
       "Unapproved": 70,
-      "Start": "2026-12-15T19:50:28.747195065Z",
-      "End": "2026-12-15T19:50:29.003716231Z",
+      "Start": "2026-12-16T10:44:31.587615338Z",
+      "End": "2026-12-16T10:44:31.787208619Z",
       "Exit": 1,
       "Entries": 75,
       "Unused": 70,
@@ -82,8 +82,8 @@
       "Compliance": "Failed",
       "Release": "Hold",
       "Unapproved": 0,
-      "Start": "2026-12-15T19:50:29.004214519Z",
-      "End": "2026-12-15T19:50:29.265063383Z",
+      "Start": "2026-12-16T10:44:31.787571974Z",
+      "End": "2026-12-16T10:44:31.991634858Z",
       "Exit": 1,
       "Entries": 5,
       "Unused": 0,
@@ -104,8 +104,8 @@
       "Compliance": "Failed",
       "Release": "Hold",
       "Unapproved": 70,
-      "Start": "2026-12-15T19:50:29.265454972Z",
-      "End": "2026-12-15T19:50:29.525238834Z",
+      "Start": "2026-12-16T10:44:31.992114049Z",
+      "End": "2026-12-16T10:44:32.213339285Z",
       "Exit": 1,
       "Entries": 75,
       "Unused": 66,
@@ -126,8 +126,8 @@
       "Compliance": "Failed",
       "Release": "Hold",
       "Unapproved": 4,
-      "Start": "2026-12-15T19:50:29.525742112Z",
-      "End": "2026-12-15T19:50:29.806122608Z",
+      "Start": "2026-12-16T10:44:32.213899423Z",
+      "End": "2026-12-16T10:44:32.480693994Z",
       "Exit": 1,
       "Entries": 9,
       "Unused": 4,
@@ -148,8 +148,8 @@
       "Compliance": "Failed",
       "Release": "Hold",
       "Unapproved": 4,
-      "Start": "2026-12-15T19:50:29.806543306Z",
-      "End": "2026-12-15T19:50:30.072464235Z",
+      "Start": "2026-12-16T10:44:32.481398256Z",
+      "End": "2026-12-16T10:44:32.701829902Z",
       "Exit": 0,
       "Entries": 9,
       "Unused": 0,

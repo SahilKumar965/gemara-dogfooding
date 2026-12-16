@@ -1,6 +1,6 @@
 # Compatibility audit
 
-**Detector tests** · Passed — 6 passed, 0 failed, 0 inconclusive · 2026-12-15 19:50:28 UTC
+**Detector tests** · Passed — 6 passed, 0 failed, 0 inconclusive · 2026-12-16 10:44:31 UTC
 
 [Checker](https://github.com/gemaraproj/gemara/commit/85c52e982094863160a9d6ad80784b22081d554d) · v1.6.0 · OpenAPI SHA-256 `2e9b5ee061fbd548c4aee108d3ee211d6f0f63b3ce15aa5c98794a93784c2a6b`
 
@@ -36,7 +36,7 @@ TC-005-before and TC-005 use the same nine pairs. Deleting `Control.objective` a
 
 | Artifact | Version | SHA-256 |
 |---|---|---|
-| [BC-GUIDE](../artifacts/guidance.yaml) | 1.1.0 | `7d14d620443e5f7cbc6fea15e1bf456139ac316ebc291192b2daffeeea819def` |
-| [BC-RISKS](../artifacts/risk.yaml) | 1.1.0 | `eaa6ad97b8bad1fb313173eac03467e978dcfea282eb8e9d372a6b004ca943a1` |
-| [BC-CONTROLS](../artifacts/control-catalog.yaml) | 1.1.0 | `50d39ff52a324c3d56bbdbe255af97d40fca2c585c7905636fb585ce48f682fc` |
-| [BC-POLICY](../artifacts/policy.yaml) | 1.1.0 | `e223d050b126afeab78d4fcbfa5a163ddfa4e278132c5b800f5a5796a5dc6cff` |
+| [BC-GUIDE](../artifacts/guidance.yaml) | 1.1.0 | `09693a3c7f50067ed9b50ccf6383f6343d94318cfe15530d15a1bb66a5fb2ab5` |
+| [BC-RISKS](../artifacts/risk.yaml) | 1.1.0 | `6c6b914a09beeb2b94ffd240a63eb6318969e3bc71070591ce90f6444f9f94ed` |
+| [BC-CONTROLS](../artifacts/control-catalog.yaml) | 1.1.0 | `81366c31f42e14d989bcbc6e33210a998fd7241ae17ec62b75defe5fb0549282` |
+| [BC-POLICY](../artifacts/policy.yaml) | 1.1.0 | `b9ab114be326eb6e98c995ae65438ebf3f9f4645d6040be02ba83cee6f9d477d` |

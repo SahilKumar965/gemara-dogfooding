@@ -5,7 +5,7 @@ metadata:
   gemara-version: "1.6.0"
   version: "1.1.0"
   description: Proposed policy for this exercise. Review and remove obsolete exceptions.
-  author: {id: codex, name: OpenAI Codex, type: Software}
+  author: {id: SahilKumar965, name: Sahil Kumar, type: Software Assisted}
   mapping-references:
     - {id: BC-CONTROLS, title: Schema compatibility controls, version: "1.1.0"}
     - {id: BC-RISKS, title: Compatibility risks, version: "1.1.0"}

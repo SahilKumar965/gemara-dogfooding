@@ -1,5 +1,7 @@
 # gemara-dogfooding
 
+By [Sahil Kumar](https://github.com/SahilKumar965) · Independent contributor
+
 Can a breaking change turn a failed compatibility check green? This independent project uses Gemara's own governance model to test its compatibility checker. It is a learning project for the LFX “Dogfooding Gemara’s Onboarding” topic. OpenSSF and Gemara have neither adopted this proposed control nor endorsed the exercise.
 
 **[Read the recorded audit](reports/audit-report.md)** · [Reproduce the run](#quick-start) · [Mentor walkthrough](docs/walkthrough.md) · [Onboarding friction](FRICTION_LOG.md)
@@ -92,4 +94,4 @@ The SDK decodes the four inputs, builds [EvaluationLog](evidence/evaluation.json
 
 ## License and attribution
 
-[Apache-2.0](LICENSE). The historical allowlists and patch context come from [Gemara](https://github.com/gemaraproj/gemara) under Apache-2.0. The artifact structure follows its schemas and [test fixtures](https://github.com/gemaraproj/gemara/tree/85c52e982094863160a9d6ad80784b22081d554d/test/test-data). See [Gemara documentation](https://gemara.openssf.org), the [SDK](https://github.com/gemaraproj/go-gemara) and [contributor guidance](CONTRIBUTING.md). OpenAI Codex assisted with implementation, documentation and local testing.
+[Apache-2.0](LICENSE). The historical allowlists and patch context come from [Gemara](https://github.com/gemaraproj/gemara) under Apache-2.0. The artifact structure follows its schemas and [test fixtures](https://github.com/gemaraproj/gemara/tree/85c52e982094863160a9d6ad80784b22081d554d/test/test-data). See [Gemara documentation](https://gemara.openssf.org), the [SDK](https://github.com/gemaraproj/go-gemara) and [contributor guidance](CONTRIBUTING.md).

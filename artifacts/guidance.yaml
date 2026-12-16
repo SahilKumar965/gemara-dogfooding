@@ -5,7 +5,7 @@ metadata:
   gemara-version: "1.6.0"
   version: "1.1.0"
   description: Proposed guidance for the independent compatibility exercise.
-  author: {id: codex, name: OpenAI Codex, type: Software}
+  author: {id: SahilKumar965, name: Sahil Kumar, type: Software Assisted}
 type: Standard
 groups:
   - {id: evolution, title: Schema evolution, description: Preserve downstream contracts.}
