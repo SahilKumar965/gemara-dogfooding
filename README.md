@@ -1,6 +1,6 @@
 # gemara-dogfooding
 
-By [Sahil Kumar](https://github.com/SahilKumar965) · Independent contributor
+By [Sahil Kumar](https://github.com/SahilKumar965)
 
 Can a breaking change turn a failed compatibility check green? This independent project uses Gemara's own governance model to test its compatibility checker. It is a learning project for the LFX “Dogfooding Gemara’s Onboarding” topic. OpenSSF and Gemara have neither adopted this proposed control nor endorsed the exercise.
 
